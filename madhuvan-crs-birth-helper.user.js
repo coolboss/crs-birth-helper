@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Madhuvan CRS Birth Helper
 // @namespace    madhuvan.crs.birth
-// @version      1.1.0
+// @version      1.1.1
 // @description  Type once from the printed form and check sheet; it fills the CRS "Report Birth" form. It never saves, submits or logs in.
 // @match        https://dc.crsorgi.gov.in/crs/*
 // @homepageURL  https://github.com/coolboss/crs-birth-helper
@@ -239,6 +239,7 @@
     sets.forEach(function (x) {
       if (!v[x[0] + 'state'] || !v[x[0] + 'dist'] || !v[x[0] + 'town']) add(x[0] + 'town', x[1] + ': state, district and town are needed', true);
       if (!v[x[0] + 'house'] && !v[x[0] + 'loc']) add(x[0] + 'house', x[1] + ': house and locality are blank');
+      if (/^(vadodara|baroda)( city)?$/i.test(v[x[0] + 'town'] || '') && v[x[0] + 'type'] !== 'Village' && !v[x[0] + 'ward']) add(x[0] + 'ward', x[1] + ': VMC ward is blank');
       if (!v[x[0] + 'pin']) add(x[0] + 'pin', x[1] + ': PIN code is blank');
       else if (!/^[1-9]\d{5}$/.test(v[x[0] + 'pin'])) add(x[0] + 'pin', x[1] + ': PIN code must be 6 digits', true);
     });
@@ -282,7 +283,9 @@
     if (translate) { tabKey(e, 'keydown'); tabKey(e, 'keyup'); }
     fire(e, 'change'); fire(e, 'blur'); e.blur();
     await wait(60);
-    return el(n) && el(n).value.replace(/\s/g, '') === v.replace(/\s/g, '');
+    /* the portal shows Aadhaar as 1234-1234-1234 */
+    var strip = /Aadhar$/.test(n) ? /[\s-]/g : /\s/g;
+    return !!el(n) && el(n).value.replace(strip, '') === v.replace(strip, '');
   }
 
   function closeOverlay() {
@@ -364,7 +367,7 @@
     if (!await pick(pre + 'village', town)) return ['Town / village name'];
     await wait(900);
     var ward = document.querySelector('mat-select[formcontrolname^="' + pre + 'ward"]');
-    if (ward && !(a.ward && await pick(ward.getAttribute('formcontrolname'), a.ward))) bad.push('Ward');
+    if (ward && a.ward && !await pick(ward.getAttribute('formcontrolname'), a.ward)) bad.push('Ward');
     return bad;
   }
 
@@ -479,7 +482,7 @@
   function placeHtml(k, full) {
     return '<div class="row c2">' + inp(k + 'state', 'State') + inp(k + 'dist', 'District', 'list="d-dist"') + '</div><div class="row c2">' + inp(k + 'sub', 'Taluka', 'list="d-sub"') +
       '<label>Town or village<select data-k="' + k + 'type"><option>Town</option><option>Village</option></select></label></div>' +
-      '<div class="row c2">' + inp(k + 'town', 'Town / village name') + inp(k + 'ward', 'VMC ward, like Gotri', 'list="d-ward"') + '</div>' +
+      '<div class="row c2">' + inp(k + 'town', 'Town / village name') + inp(k + 'ward', 'Ward, like Gotri', 'list="d-ward"') + '</div>' +
       (full ? '<div class="row c2">' + inp(k + 'house', 'House no.', 'maxlength="50"') + inp(k + 'bldg', 'Building', 'maxlength="20"') + '</div><div class="row">' + inp(k + 'street', 'Street', 'maxlength="100"') + inp(k + 'loc', 'Locality', 'maxlength="100"') + '</div><div class="row c2">' + inp(k + 'pin', 'PIN code', 'inputmode="numeric" maxlength="6"') + '</div>' : '');
   }
 

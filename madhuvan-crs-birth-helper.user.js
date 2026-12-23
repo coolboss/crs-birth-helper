@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Madhuvan CRS Birth Helper
 // @namespace    madhuvan.crs.birth
-// @version      1.2.0
+// @version      1.3.0
 // @description  Type once from the 4-page birth registration form, page by page; it fills the CRS "Report Birth" form. It never saves, submits or logs in.
 // @match        https://dc.crsorgi.gov.in/crs/*
 // @homepageURL  https://github.com/coolboss/crs-birth-helper
@@ -197,6 +197,44 @@
   /* the portal's building box takes 20 letters; a longer society name goes in front of the locality */
   function building(b, l) { b = (b || '').trim(); l = (l || '').trim(); return b.length > 20 ? ['', b + (l ? ', ' + l : '')] : [b, l]; }
 
+  /* the message made by the speaking form page */
+  var LINES = [['Father', 'f', 'name'], ['Father mobile', 'fmo'], ['Father e-mail', 'fem'], ['Mother', 'm', 'name'], ['Mother mobile', 'mmo'], ['Mother e-mail', 'mem'], ['Child', 'c', 'name'],
+    ['6 Building', 'abldg', 'both'], ['6 Locality', 'aloc', 'both'], ['6 House', 'ahouse'], ['6 Type', 'atype'], ['6 Place', 'atown', 'both'], ['6 Taluka', 'asub', 'both'], ['6 District', 'adist', 'both'], ['6 State', 'astate', 'both'], ['6 PIN', 'apin'], ['6 Ward', 'award'],
+    ['7 Permanent', 'same'],
+    ['7 Building', 'pbldg', 'both'], ['7 Locality', 'ploc', 'both'], ['7 House', 'phouse'], ['7 Type', 'ptype'], ['7 Place', 'ptown', 'both'], ['7 Taluka', 'psub', 'both'], ['7 District', 'pdist', 'both'], ['7 State', 'pstate', 'both'], ['7 PIN', 'ppin'], ['7 Ward', 'pward'],
+    ['10 Mother lives', 'res'], ['10 Type', 'rtype'], ['10 Place', 'rtown', 'both'], ['10 Taluka', 'rsub', 'both'], ['10 District', 'rdist', 'both'], ['10 State', 'rstate', 'both'],
+    ['12 Father education', 'fed'], ['13 Mother education', 'med'], ['11 Father religion', 'fre'], ['11 Mother religion', 'mre'], ['14 Father occupation', 'foc'], ['15 Mother occupation', 'moc'],
+    ['16 Age at marriage', 'agemar'], ['17 Age now', 'agenow'], ['18 Children born alive', 'kids'],
+    ['1 Birth date', 'dob'], ['1 Time', 'time'], ['21 Weight', 'wt'], ['22 Weeks', 'wk'], ['2 Sex', 'sex'], ['20 Delivery', 'del'], ['Indoor no', 'indoor']];
+  var HEAD = 'BIRTH FORM, SPOKEN DRAFT';
+  function readSpoken(t) {
+    t = String(t || '');
+    if (t.indexOf(HEAD) < 0) return null;
+    var v = {};
+    t.split(/\r?\n/).forEach(function (l) {
+      var i = l.indexOf(':'); if (i < 0) return;
+      var name = l.slice(0, i).replace(/^[\s>*_]+/, '').trim(), val = l.slice(i + 1).trim();
+      var L = LINES.filter(function (x) { return x[0] === name; })[0]; if (!L || !val) return;
+      var k = L[1], p = val.split(' = ');
+      if (L[2] === 'name') {
+        if (/^not decided/.test(val)) { v.notnamed = true; return; }
+        [['', p[0]], ['g', p[1]]].forEach(function (z) { if (z[1]) z[1].split('/').forEach(function (x, j) { if (j < 3 && x.trim()) v[k + (j + 1) + z[0]] = x.trim(); }); });
+      } else if (k === 'same') v.same = /^same/.test(val);
+      else if (L[2]) { v[k] = p[0].trim(); if (p[1]) v[k + 'g'] = p[1].trim(); }
+      else v[k] = val;
+    });
+    return v;
+  }
+  /* paper wording to portal value */
+  function spokenValues(t) {
+    var v = readSpoken(t); if (!v) return null;
+    function via(list, x) { var h = list.filter(function (p) { return p[0] === x || p[0].indexOf(x + ' (') === 0; })[0]; return h ? h[1] : ''; }
+    ['f', 'm'].forEach(function (w) { v[w + 'ed'] = via(P_EDU, v[w + 'ed']); v[w + 're'] = via(P_REL, v[w + 're']); v[w + 'oc'] = via(P_OCC, v[w + 'oc']); });
+    if (v.sex === 'Transgender') v.sex = 'Transgender Person';
+    if (v.del) v.del = v.del.replace(' / ', '/');
+    return v;
+  }
+
   /* returns list of {f: field key, t: text, hard: must be fixed} */
   function check(v, today) {
     var out = [];
@@ -231,6 +269,10 @@
     [['m1g', 'Mother'], ['m2g', 'Mother'], ['m3g', 'Mother'], ['f1g', 'Father'], ['f2g', 'Father'], ['f3g', 'Father'], ['c1g', 'Baby'], ['c2g', 'Baby'], ['c3g', 'Baby'], ['abldgg', 'Address'], ['alocg', 'Address'], ['pbldgg', 'Permanent address'], ['plocg', 'Permanent address']].forEach(function (x) {
       if (v[x[0]] && !guOk(v[x[0]])) add(x[0], x[1] + ': only Gujarati letters in this box', true);
     });
+    var gaps = [['m1', 'Mother'], ['m2', 'Mother'], ['m3', 'Mother'], ['f1', 'Father'], ['f2', 'Father'], ['f3', 'Father'], ['abldg', 'Address'], ['aloc', 'Address']]
+      .concat(v.notnamed ? [] : [['c1', 'Baby'], ['c2', 'Baby'], ['c3', 'Baby']], v.same ? [] : [['pbldg', 'Permanent address'], ['ploc', 'Permanent address']])
+      .filter(function (x) { return v[x[0]] && !v[x[0] + 'g']; });
+    if (gaps.length) add(gaps[0][0] + 'g', 'Gujarati is blank: ' + gaps.map(function (x) { return x[1]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + '. Copy it from the paper');
     if (!(v.f1 || '').trim()) add('f1', 'Father\'s name is blank. Leave it blank only if the mother has not given it');
     else if (!(v.f3 || '').trim()) add('f3', 'Father\'s surname is blank. Please check');
     [['maa', 'Mother\'s Aadhaar'], ['faa', 'Father\'s Aadhaar']].forEach(function (x) {
@@ -276,7 +318,7 @@
     return out;
   }
 
-  var PURE = { parseDate: parseDate, dmy: dmy, parseTime: parseTime, timeNeedsAmPm: timeNeedsAmPm, aadhaarOk: aadhaarOk, lastDate: lastDate, building: building, guOk: guOk, weightKg: weightKg, mapEdu: mapEdu, mapOcc: mapOcc, mapRel: mapRel, splitName: splitName, splitAddress: splitAddress, parseMessage: parseMessage, check: check, norm: norm };
+  var PURE = { parseDate: parseDate, dmy: dmy, parseTime: parseTime, timeNeedsAmPm: timeNeedsAmPm, aadhaarOk: aadhaarOk, lastDate: lastDate, spokenValues: spokenValues, building: building, guOk: guOk, weightKg: weightKg, mapEdu: mapEdu, mapOcc: mapOcc, mapRel: mapRel, splitName: splitName, splitAddress: splitAddress, parseMessage: parseMessage, check: check, norm: norm };
   if (window.__mdvCrsTest) { window.__mdvCrsTest(PURE); }
 
   /* ---------- portal side ---------- */
@@ -498,12 +540,12 @@
     '.tabs{display:flex;background:#e8f0ec}.tabs button{flex:1;border:0;background:none;padding:10px 2px 8px;font-size:13px;color:#14503c;cursor:pointer;border-bottom:3px solid transparent}' +
     '.tabs button.on{font-weight:700;border-color:#14503c;background:#fff}.tabs button.bad::after{content:" \\25CF";color:#c62828}' +
     '.body{flex:1;overflow:auto;padding:14px 16px 24px}.pg{display:none}.pg.on{display:block}' +
-    'h4{margin:18px 0 8px;font-size:14.5px;color:#14503c}h4 i{display:inline-block;font-style:normal;background:#14503c;color:#fff;border-radius:12px;min-width:24px;padding:2px 8px;text-align:center;font-size:12.5px;margin-right:8px}.low{align-items:end}.last{margin:0;font-weight:600;color:#14503c}[data-gu]{display:none}.gu [data-gu]{display:grid}table{border-collapse:collapse;margin:0 0 8px;font-size:15px}td{padding:2px 10px 2px 0;vertical-align:top}h4:first-child{margin-top:0}' +
+    'h4{margin:18px 0 8px;font-size:14.5px;color:#14503c}h4 i{display:inline-block;font-style:normal;background:#14503c;color:#fff;border-radius:12px;min-width:24px;padding:2px 8px;text-align:center;font-size:12.5px;margin-right:8px}.low{align-items:end}.last{margin:0;font-weight:600;color:#14503c}table{border-collapse:collapse;margin:0 0 8px;font-size:15px}td{padding:2px 10px 2px 0;vertical-align:top}h4:first-child{margin-top:0}' +
     '.row{display:grid;gap:8px;margin-bottom:8px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}' +
     'label{display:block;font-size:12.5px;color:#444}input,select,textarea{width:100%;font-size:15px;padding:8px;border:1.4px solid #9aa8a1;border-radius:5px;background:#fff;color:#111;margin-top:3px}' +
     'input:focus,select:focus,textarea:focus{outline:2px solid #14503c;outline-offset:0}.up{text-transform:uppercase}.err{border-color:#c62828;background:#fff1f0}.warn{border-color:#b26a00;background:#fff8ea}' +
     '.tick{display:flex;gap:8px;align-items:center;font-size:14px;color:#1b1b1b;margin:6px 0 10px}.tick input{width:19px;height:19px;margin:0}' +
-    'details{margin-top:18px;border-top:1px solid #ccd6d1;padding-top:10px}summary{cursor:pointer;color:#14503c;font-weight:600}.box{color-scheme:light}textarea{height:92px;font-size:13px}.was{font-size:12px;color:#8a4b00}' +
+    'details{margin-bottom:14px;border-bottom:1px solid #ccd6d1;padding-bottom:10px}summary{cursor:pointer;color:#14503c;font-weight:600}.box{color-scheme:light}textarea{height:92px;font-size:13px}.was{font-size:12px;color:#8a4b00}' +
     '.foot{border-top:1px solid #ccd6d1;padding:12px 16px;background:#f6f9f7}.go{width:100%;border:0;border-radius:6px;background:#14503c;color:#fff;font-size:16px;font-weight:600;padding:12px;cursor:pointer}.go:disabled{background:#8aa398}' +
     '.sec{background:#fff;color:#14503c;border:1.4px solid #14503c;border-radius:6px;padding:9px 12px;font-size:14px;font-weight:600;cursor:pointer}' +
     '.msg{max-height:44vh;overflow:auto;margin-bottom:10px;font-size:14px;line-height:1.45}.msg p{margin:0 0 6px}.msg ul{margin:0 0 8px;padding-left:20px}.msg li{cursor:pointer}.r{color:#b71c1c}.o{color:#8a4b00}.k{color:#14503c;font-weight:600}' +
@@ -532,9 +574,9 @@
     '<div class="top"><b>Birth helper</b><button type="button" data-a="hide" aria-label="Hide">&#8722;</button></div>' +
     '<div class="tabs"><button type="button" data-t="0" class="on">1 Names</button><button type="button" data-t="1">2 Address</button><button type="button" data-t="2">3 Family</button><button type="button" data-t="3">4 Hospital</button></div>' +
     '<div class="body">' + dl('d-dist', DIST) + dl('d-ward', WARD) + dl('d-sub', SUBS) +
-    '<div class="pg on"><label class="tick"><input type="checkbox" data-x="gu">I will type the Gujarati lines too</label>' + pn(4, 'Father') + person('f') + pn(5, 'Mother') + person('m') +
+    '<div class="pg on"><details><summary>Fill from a WhatsApp message</summary><p>Paste the whole message here: the spoken form, or the one parents send.</p><textarea data-x="paste" aria-label="WhatsApp message"></textarea><p><button type="button" class="sec" data-a="read">Read message</button></p><p class="x-read r" role="status"></p></details>' + pn(4, 'Father') + person('f') + pn(5, 'Mother') + person('m') +
     pn(3, 'Child\'s name') + '<label class="tick"><input type="checkbox" data-k="notnamed">Not decided yet</label>' + names3('c') +
-    '<details><summary>Parents sent it on WhatsApp?</summary><p>Paste the whole message here.</p><textarea data-x="paste" aria-label="WhatsApp message"></textarea><p><button type="button" class="sec" data-a="read">Read message</button></p><p class="x-read r" role="status"></p></details></div>' +
+    '</div>' +
     '<div class="pg">' + pn(6, 'Address when the child is born') + placeHtml('a', true) + pn(7, 'Permanent address') + '<label class="tick"><input type="checkbox" data-k="same">Same as 6</label><div data-show="same">' + placeHtml('p', true) + '</div>' +
     pn(10, 'Where does the mother usually live?') + '<div class="row"><label>Tick on the paper<select data-k="res"><option value="">Choose</option><option value="a">Address 6</option><option value="p">Address 7</option><option value="r">Elsewhere</option></select></label></div><div data-show="res" hidden>' + placeHtml('r') + '</div></div>' +
     '<div class="pg">' + pn('12, 13', 'Education') + pair('ed', P_EDU) + pn(11, 'Religion') + pair('re', P_REL) + pn('14, 15', 'Occupation') + pair('oc', P_OCC) +
@@ -557,7 +599,6 @@
     q('[data-show="same"]').hidden = field('same').checked;
     q('[data-show="res"]').hidden = field('res').value !== 'r';
     ['c1', 'c2', 'c3', 'c1g', 'c2g', 'c3g'].forEach(function (k) { field(k).disabled = field('notnamed').checked; });
-    q('.body').classList.toggle('gu', q('[data-x="gu"]').checked);
     var d = parseDate(field('dob').value), n = new Date(), t = d && lastDate(d), left = d && Math.round((t - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
     q('.last').textContent = d && left <= 21 ? 'Last date: ' + dmy(t) + (left < 0 ? ' (passed)' : left === 0 ? ' (today)' : ' (' + left + (left === 1 ? ' day' : ' days') + ' left)') : '';
   }
@@ -571,8 +612,17 @@
   }
 
   function readMessage() {
-    var o = parseMessage(q('[data-x="paste"]').value), say = q('.x-read');
-    if (!o.ok) { say.textContent = 'This is not the message from the 32-week form. Please paste the whole message.'; return; }
+    var t = q('[data-x="paste"]').value, say = q('.x-read'), sp = spokenValues(t);
+    if (sp) {
+      clearAll();
+      Object.keys(sp).forEach(function (k) { put(k, sp[k]); });
+      shows(); q('details').open = false;
+      q('.msg').innerHTML = '<p class="k">Spoken form read. Now type both Aadhaar numbers from the cards, and compare every page with the papers.</p>';
+      field('faa').focus();
+      return;
+    }
+    var o = parseMessage(t);
+    if (!o.ok) { say.textContent = 'This is not a birth form message. Please paste the whole message.'; return; }
     [['m', o.m], ['f', o.f]].forEach(function (x) {
       var k = x[0], p = x[1], n = splitName(p.name);
       put(k + '1', n[0]); put(k + '2', n[1]); put(k + '3', n[2]);
@@ -624,7 +674,7 @@
         (r.hand.length ? '<p class="r"><b>Do these by hand:</b></p>' + list(r.hand, 'r') : '') +
         (r.gujarati ? '<p class="o">Some Gujarati boxes are empty. Type them in the portal.</p>' : '') +
         (r.read.length ? '<p class="o"><b>Compare this Gujarati with the paper.</b> Correct any wrong spelling in the portal.</p><table>' + r.read.map(function (x) { return '<tr><td>' + x[0] + '</td><td lang="gu">' + esc(x[1]) + '</td></tr>'; }).join('') + '</table>' : '') +
-        '<p>Then compare the portal with the 4 pages, add the birth letter, and press Next and Confirm yourself.</p>' +
+        '<p>Then compare the portal with the 4 pages, attach the original discharge card, and press Next and Confirm yourself.</p>' +
         '<p><button type="button" class="sec" data-a="twin">Next twin</button> <button type="button" class="sec" data-a="clear">New birth</button></p>';
     } catch (e) {
       m.innerHTML = '<p class="r">The helper stopped at one box. Check the portal and finish by hand. (' + esc(e.message) + ')</p>';

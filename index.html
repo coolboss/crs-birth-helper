@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>બોલીને જન્મ ફોર્મ · Madhuvan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&display=swap">
+<style>
+:root{--g:#14503c;--ink:#15201b;--soft:#e9f1ed;--line:#b9c6bf;--red:#b3261e;--amber:#8a4b00}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 'Hind Vadodara','Nirmala UI',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:12px 16px 0}
+.bar button{border:0;background:none;padding:0 0 4px;font-size:14px;color:#52635b;text-align:left;min-height:44px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar i b{display:block;height:100%;background:var(--g)}
+.bar .on{color:var(--g);font-weight:700}
+main{flex:1;padding:20px 16px 16px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:27px;line-height:1.25;color:var(--g)}
+h1 small{display:block;font-size:16px;font-weight:500;color:#52635b;margin-top:3px}
+.no{display:inline-block;background:var(--g);color:#fff;border-radius:14px;font-size:15px;font-weight:600;padding:2px 10px;margin-bottom:8px}
+.eg{color:#52635b;font-size:16px;margin:0}
+.mic{align-self:center;width:112px;height:112px;border-radius:50%;border:0;background:var(--g);display:grid;place-items:center;margin:6px 0 0;position:relative}
+.mic svg{width:48px;height:48px;fill:#fff}.mic.live{background:var(--red)}
+.mic.live::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--red);opacity:.45;animation:p 1.1s infinite alternate}@keyframes p{to{inset:-17px;opacity:.12}}
+@media(prefers-reduced-motion:reduce){.mic.live::after{animation:none}}
+.say{text-align:center;min-height:26px;margin:0;color:#52635b}.say.bad{color:var(--red);font-weight:600}
+label.f{display:block;font-size:15px;color:#3d4c45}
+.in{display:flex;gap:8px;margin-top:3px}.in input,.in select{flex:1;min-width:0;font-size:21px;font-weight:600;padding:10px 12px;border:1.6px solid #7f9188;border-radius:8px;background:#fff;color:var(--ink);min-height:52px}
+.in input:focus,.in select:focus{outline:3px solid #f0a020;outline-offset:1px}
+.sm{flex:none;width:52px;border-radius:8px;border:1.6px solid var(--g);background:#fff;display:grid;place-items:center}.sm svg{width:24px;height:24px;fill:var(--g)}.sm.live{background:var(--red);border-color:var(--red)}.sm.live svg{fill:#fff}
+.card{color:var(--amber);font-weight:600;font-size:16px;margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts button{min-height:56px;border:1.6px solid #7f9188;border-radius:8px;background:#fff;padding:7px 10px;font-size:17px;font-weight:600;line-height:1.2;text-align:left}.opts small{display:block;font-size:14px;font-weight:400;color:#52635b}
+.opts .on{background:var(--g);border-color:var(--g);color:#fff}.opts .on small{color:#dcebe4}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.b1{flex:1;min-height:56px;border:0;border-radius:8px;background:var(--g);color:#fff;font-size:20px;font-weight:700;text-align:center;text-decoration:none;display:grid;place-items:center;padding:6px 10px}
+.b2{min-height:56px;border:1.6px solid var(--g);border-radius:8px;background:#fff;color:var(--g);font-size:17px;font-weight:600;padding:6px 14px}
+.b1[disabled],.b1.off{background:#93a89f;pointer-events:none}
+.list{display:grid;gap:0;margin:0}.list h2{margin:18px 0 2px;font-size:18px;color:var(--g)}.list button{display:grid;grid-template-columns:8.5em 1fr;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 0;min-height:46px;align-items:baseline}.list span{font-size:15px;color:#52635b}.list b{font-weight:600;overflow-wrap:anywhere}.list .no-ans b{color:var(--red)}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:18px;padding:8px 0}.chk input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--g)}
+.start{display:grid;gap:14px}.start svg{width:100%;height:auto;max-height:230px}.steps{margin:0;padding-left:22px;display:grid;gap:5px}
+details{border-top:1px solid var(--line);padding-top:10px}summary{color:var(--g);font-weight:600;cursor:pointer;min-height:36px}details p{margin:6px 0}
+.link{border:0;background:none;color:var(--g);font-weight:600;text-decoration:underline;padding:10px 0;text-align:left}
+#office{max-width:860px;margin:0 auto;padding:20px 16px}#office textarea{width:100%;height:130px;padding:10px;border:1.6px solid #7f9188;border-radius:8px;font-size:15px}
+#office .row{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}#office .row .b1{flex:0 1 auto;padding:6px 26px}
+#paper{overflow:auto;background:#7c8883;padding:14px;display:grid;gap:14px;justify-content:center}#paper[hidden]{display:none}
+.fill{font-weight:600;color:#10319b;white-space:nowrap;overflow:hidden}
+@media print{@page{size:A4;margin:0}body>*:not(#paper),#office{display:none!important}#paper{display:block!important;padding:0;background:#fff;overflow:visible}#paper>section{break-after:page}#paper>section:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+[hidden]{display:none!important}
+
+
+.pp .h{margin:0;display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;line-height:25px;color:#14503c}
+.pp .n{flex:none;min-width:30px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:15px;background:#14503c;color:#fff;font-size:16px;line-height:32px;text-align:center}
+.pp .s{display:flex;flex-direction:column;gap:8px}
+.pp .r{display:grid;column-gap:16px;align-items:end}
+.pp .l{font-size:14px;line-height:19px;color:#2b2b2b}
+.pp .w{height:49px;border-bottom:1.4px solid #222}
+.pp .x{display:flex;align-items:center;gap:14px}
+.pp .p{display:flex;gap:4px}
+.pp .p span{box-sizing:border-box;width:35px;height:39px;border:1.4px solid #222}
+.pp .p i{width:11px}
+.pp .b{flex:none;display:inline-block;box-sizing:border-box;width:20px;height:20px;border:1.7px solid #222}
+.pp .t{display:flex;align-items:center;gap:9px;font-size:15px;line-height:20px}
+.pp .m{display:grid;grid-template-columns:minmax(0,1fr) 46px 46px;align-items:center;min-height:32px;border-bottom:1px solid #b9c6bf;font-size:14.5px;line-height:18px}
+.pp .m .b{justify-self:center}
+.pp1 .w{height:49px}
+.pp2 .w{height:46px}
+.pp3 .w{height:36px}
+.pp4 .w{height:36px}
+.pp{background:#fff;width:794px;height:1123px;overflow:hidden;text-align:left}.pp .has{display:flex;align-items:flex-end;padding:0 4px 1px;min-width:0}.pp .fill{line-height:1.2}.pp .bx{display:grid;place-items:center;font-size:21px;font-weight:600;color:#10319b;line-height:1}.pp .tk{background:linear-gradient(45deg,transparent 45%,#10319b 45% 57%,transparent 57%),linear-gradient(-45deg,transparent 45%,#10319b 45% 57%,transparent 57%)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="office" hidden>
+  <h1>છાપો · Print the filled form</h1>
+  <p>WhatsApp માં આવેલો આખો મેસેજ અહીં પેસ્ટ કરો.<br>Paste the whole WhatsApp message here.</p>
+  <textarea id="msg" aria-label="WhatsApp message"></textarea>
+  <div class="row"><button class="b1" id="show">ફોર્મ બતાવો · Show form</button><button class="b2" id="print" hidden>છાપો · Print</button><button class="b2" id="wipe">સાફ કરો · Clear</button></div>
+  <p id="omsg" class="say bad" role="status" style="text-align:left"></p>
+</div>
+<div id="paper" hidden></div>
+<template id="p1"><div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 40px 44px 40px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; color: #161616; font-family: 'Hind Vadodara', sans-serif">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 26px; border-bottom: 2.5px solid #14503c; padding-bottom: 9px">
+<div><h1 style="margin: 0; font-size: 29px; line-height: 37px; font-weight: 700; color: #14503c">જન્મ નોંધણી ફોર્મ</h1>
+<div style="font-size: 16px; line-height: 22px; font-weight: 500">Birth registration form · હોસ્પિટલ રેકોર્ડ · Hospital record</div></div>
+<div style="flex: none; text-align: right; font-size: 13.5px; line-height: 18px"><span style="font-weight: 600">Madhuvan Maternity &amp; Eye Hospital</span><br>માતા-પિતા ભરે · Parents fill<br><span style="font-weight: 700; color: #14503c">પાનું 1 / 4 · Page 1 of 4</span></div>
+</header>
+<div style="border: 1.7px solid #14503c; border-radius: 6px; padding: 8px 14px 6px; font-size: 14.5px; line-height: 20px"><span style="font-weight: 600">આધાર કાર્ડ પ્રમાણે પૂરું નામ બંને ભાષામાં લખો: ઉપર અંગ્રેજી CAPITAL માં, નીચે ગુજરાતીમાં. ટૂંકા અક્ષર ન લખો.</span><br>Write full names as on Aadhaar, in both languages: English CAPITALS above, Gujarati below. No initials.</div>
+<section class="s">
+<h2 class="h"><span class="n">4</span><span>પિતાની વિગત · Father's details</span></h2>
+<div class="r" style="grid-template-columns: 66px repeat(3, minmax(0, 1fr)); row-gap: 3px">
+<span></span><span class="l">નામ · First</span><span class="l">વચ્ચેનું નામ · Middle</span><span class="l">અટક · Surname</span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">English</span><span class="w"></span><span class="w"></span><span class="w"></span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">ગુજરાતી</span><span class="w"></span><span class="w"></span><span class="w"></span>
+</div>
+<div class="x" style="margin-top: 4px"><span class="l" style="flex: none; width: 128px">આધાર · Aadhaar</span><div class="p"><span></span><span></span><span></span><span></span><i></i><span></span><span></span><span></span><span></span><i></i><span></span><span></span><span></span><span></span></div></div>
+<div class="x"><span class="l" style="flex: none; width: 128px">મોબાઇલ · Mobile</span><div class="p"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="x" style="align-items: flex-end"><span class="l" style="flex: none; width: 128px">ઈ-મેલ · E-mail</span><span class="w" style="flex: 1 1 0; height: 30px"></span></div>
+</section>
+<section class="s">
+<h2 class="h"><span class="n">5</span><span>માતાની વિગત · Mother's details</span></h2>
+<div class="r" style="grid-template-columns: 66px repeat(3, minmax(0, 1fr)); row-gap: 3px">
+<span></span><span class="l">નામ · First</span><span class="l">વચ્ચેનું નામ · Middle</span><span class="l">અટક · Surname</span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">English</span><span class="w"></span><span class="w"></span><span class="w"></span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">ગુજરાતી</span><span class="w"></span><span class="w"></span><span class="w"></span>
+</div>
+<div class="x" style="margin-top: 4px"><span class="l" style="flex: none; width: 128px">આધાર · Aadhaar</span><div class="p"><span></span><span></span><span></span><span></span><i></i><span></span><span></span><span></span><span></span><i></i><span></span><span></span><span></span><span></span></div></div>
+<div class="x"><span class="l" style="flex: none; width: 128px">મોબાઇલ · Mobile</span><div class="p"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="x" style="align-items: flex-end"><span class="l" style="flex: none; width: 128px">ઈ-મેલ · E-mail</span><span class="w" style="flex: 1 1 0; height: 30px"></span></div>
+</section>
+<section class="s">
+<h2 class="h"><span class="n">3</span><span>બાળકનું નામ · Child's name</span><span class="t" style="margin-left: auto; font-weight: 500; color: #161616"><span class="b"></span>હજી નક્કી નથી · Not decided yet</span></h2>
+<div class="r" style="grid-template-columns: 66px repeat(3, minmax(0, 1fr)); row-gap: 3px">
+<span></span><span class="l">નામ · First</span><span class="l">વચ્ચેનું નામ · Middle</span><span class="l">અટક · Surname</span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">English</span><span class="w"></span><span class="w"></span><span class="w"></span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">ગુજરાતી</span><span class="w"></span><span class="w"></span><span class="w"></span>
+</div>
+</section>
+</div></template>
+<template id="p2"><div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 40px 44px 40px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; color: #161616; font-family: 'Hind Vadodara', sans-serif">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 26px; border-bottom: 2.5px solid #14503c; padding-bottom: 9px">
+<div style="flex: 1 1 0"><h1 style="margin: 0; font-size: 21px; line-height: 28px; font-weight: 700; color: #14503c">સરનામું · Address</h1>
+<div style="display: flex; align-items: flex-end; gap: 10px; margin-top: 2px"><span class="l" style="flex: none">માતાનું નામ · Mother's name</span><span style="flex: 1 1 0; height: 25px; border-bottom: 1.4px solid #222"></span></div></div>
+<div style="flex: none; text-align: right; font-size: 13.5px; line-height: 18px"><span style="font-weight: 600">Madhuvan Maternity &amp; Eye Hospital</span><br>માતા-પિતા ભરે · Parents fill<br><span style="font-weight: 700; color: #14503c">પાનું 2 / 4 · Page 2 of 4</span></div>
+</header>
+<section class="s">
+<h2 class="h"><span class="n">6</span><span>બાળકના જન્મ સમયનું સરનામું · Address when the child is born</span></h2>
+<div class="r" style="grid-template-columns: 66px 1.1fr 1fr; row-gap: 3px">
+<span></span><span class="l">મકાન, સોસાયટી · Building, society</span><span class="l">વિસ્તાર, રોડ · Locality, road</span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">English</span><span class="w"></span><span class="w"></span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">ગુજરાતી</span><span class="w"></span><span class="w"></span>
+</div>
+<div class="r" style="grid-template-columns: 0.7fr auto 1.5fr; margin-top: 3px">
+<div style=""><div class="l">ઘર નં. · House no.</div><div class="w"></div></div>
+<div style="display: flex; flex-direction: column; gap: 5px; padding: 0 6px 1px"><span class="t"><span class="b"></span>શહેર · Town</span><span class="t"><span class="b"></span>ગામ · Village</span></div>
+<div style=""><div class="l">શહેર / ગામનું નામ · Town / village name</div><div class="w"></div></div>
+</div>
+<div class="r" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+<div style=""><div class="l">તાલુકો · Taluka</div><div class="w"></div></div><div style=""><div class="l">જિલ્લો · District</div><div class="w"></div></div><div style=""><div class="l">રાજ્ય · State</div><div class="w"></div></div>
+</div>
+<div class="r" style="grid-template-columns: auto 1fr; column-gap: 30px; margin-top: 3px">
+<div class="x"><span class="l">પિન · PIN</span><div class="p"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+<div style=""><div class="l">વોર્ડ (ફક્ત વડોદરા શહેર) · Ward (Vadodara city only)</div><div class="w" style="height: 22px"></div></div>
+</div>
+</section>
+<section class="s">
+<h2 class="h"><span class="n">7</span><span>કાયમી સરનામું · Permanent address</span><span class="t" style="margin-left: auto; font-weight: 500; color: #161616"><span class="b"></span>ઉપર મુજબ · Same as 6</span></h2>
+<div class="r" style="grid-template-columns: 66px 1.1fr 1fr; row-gap: 3px">
+<span></span><span class="l">મકાન, સોસાયટી · Building, society</span><span class="l">વિસ્તાર, રોડ · Locality, road</span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">English</span><span class="w"></span><span class="w"></span>
+<span class="l" style="font-weight: 600; padding-bottom: 5px">ગુજરાતી</span><span class="w"></span><span class="w"></span>
+</div>
+<div class="r" style="grid-template-columns: 0.7fr auto 1.5fr; margin-top: 3px">
+<div style=""><div class="l">ઘર નં. · House no.</div><div class="w"></div></div>
+<div style="display: flex; flex-direction: column; gap: 5px; padding: 0 6px 1px"><span class="t"><span class="b"></span>શહેર · Town</span><span class="t"><span class="b"></span>ગામ · Village</span></div>
+<div style=""><div class="l">શહેર / ગામનું નામ · Town / village name</div><div class="w"></div></div>
+</div>
+<div class="r" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+<div style=""><div class="l">તાલુકો · Taluka</div><div class="w"></div></div><div style=""><div class="l">જિલ્લો · District</div><div class="w"></div></div><div style=""><div class="l">રાજ્ય · State</div><div class="w"></div></div>
+</div>
+<div class="r" style="grid-template-columns: auto 1fr; column-gap: 30px; margin-top: 3px">
+<div class="x"><span class="l">પિન · PIN</span><div class="p"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+<div style=""><div class="l">વોર્ડ (ફક્ત વડોદરા શહેર) · Ward (Vadodara city only)</div><div class="w" style="height: 22px"></div></div>
+</div>
+</section>
+<section class="s">
+<h2 class="h"><span class="n">10</span><span>માતા સામાન્ય રીતે ક્યાં રહે છે? · Where does the mother usually live?</span></h2>
+<div class="t" style="gap: 26px"><span class="t"><span class="b"></span>સરનામું 6 · Address 6</span><span class="t"><span class="b"></span>સરનામું 7 · Address 7</span><span class="t"><span class="b"></span>બીજે · Elsewhere (નીચે લખો · write below)</span></div>
+<div class="r" style="grid-template-columns: 1.5fr 1fr 1fr 1fr">
+<div style=""><div class="l">શહેર / ગામ · Town / village</div><div class="w"></div></div><div style=""><div class="l">તાલુકો · Taluka</div><div class="w"></div></div><div style=""><div class="l">જિલ્લો · District</div><div class="w"></div></div><div style=""><div class="l">રાજ્ય · State</div><div class="w"></div></div>
+</div>
+</section>
+</div></template>
+<template id="p3"><div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 40px 44px 40px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; color: #161616; font-family: 'Hind Vadodara', sans-serif">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 26px; border-bottom: 2.5px solid #14503c; padding-bottom: 9px">
+<div style="flex: 1 1 0"><h1 style="margin: 0; font-size: 21px; line-height: 28px; font-weight: 700; color: #14503c">પરિવાર · Family</h1>
+<div style="display: flex; align-items: flex-end; gap: 10px; margin-top: 2px"><span class="l" style="flex: none">માતાનું નામ · Mother's name</span><span style="flex: 1 1 0; height: 25px; border-bottom: 1.4px solid #222"></span></div></div>
+<div style="flex: none; text-align: right; font-size: 13.5px; line-height: 18px"><span style="font-weight: 600">Madhuvan Maternity &amp; Eye Hospital</span><br>માતા-પિતા ભરે · Parents fill<br><span style="font-weight: 700; color: #14503c">પાનું 3 / 4 · Page 3 of 4</span></div>
+</header>
+<div class="r" style="grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 34px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px"><section style="display: flex; flex-direction: column">
+<h2 class="h"><span class="n">12, 13</span><span>ભણતર · Education</span></h2>
+<div class="m" style="min-height: 24px; border-bottom: 1.6px solid #14503c; font-size: 13.5px; font-weight: 600"><span></span><span style="text-align: center">પિતા<br>Father</span><span style="text-align: center">માતા<br>Mother</span></div>
+<div class="m" style="min-height: 42px"><span>ધોરણ 1 થી 12: આંકડો લખો<br>Class 1 to 12: write number</span><span style="justify-self: center; width: 36px; height: 34px; box-sizing: border-box; border: 1.7px solid #222"></span><span style="justify-self: center; width: 36px; height: 34px; box-sizing: border-box; border: 1.7px solid #222"></span></div>
+<div class="m"><span>ITI</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>ડિપ્લોમા · Diploma, certificate</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>સ્નાતક · Graduate</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>PG ડિપ્લોમા · PG diploma</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>અનુસ્નાતક · Post graduate</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>M.Phil</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>Ph.D. કે વધુ · or above</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>શાળા વગર ભણેલ · Literate, no school</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>નિરક્ષર · Not literate</span><span class="b"></span><span class="b"></span></div>
+</section>
+<section style="display: flex; flex-direction: column">
+<h2 class="h"><span class="n">11</span><span>ધર્મ · Religion</span></h2>
+<div class="m" style="min-height: 24px; border-bottom: 1.6px solid #14503c; font-size: 13.5px; font-weight: 600"><span></span><span style="text-align: center">પિતા<br>Father</span><span style="text-align: center">માતા<br>Mother</span></div>
+<div class="m"><span>હિન્દુ · Hindu</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>મુસ્લિમ · Muslim</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>ખ્રિસ્તી · Christian</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>શીખ · Sikh</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>બૌદ્ધ · Buddhist</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>જૈન · Jain</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>અન્ય · Other: <span style="display: inline-block; width: 110px; border-bottom: 1.3px solid #222">&nbsp;</span></span><span class="b"></span><span class="b"></span></div>
+</section></div>
+<div style="display: flex; flex-direction: column; gap: 22px"><section style="display: flex; flex-direction: column">
+<h2 class="h"><span class="n">14, 15</span><span>વ્યવસાય · Occupation</span></h2>
+<div class="m" style="min-height: 24px; border-bottom: 1.6px solid #14503c; font-size: 13.5px; font-weight: 600"><span></span><span style="text-align: center">પિતા<br>Father</span><span style="text-align: center">માતા<br>Mother</span></div>
+<div class="m"><span>ખાનગી નોકરી · Private job</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>સરકારી નોકરી · Government job</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>પોતાનો ધંધો · Own business</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>નોકરીદાતા · Employer, has paid staff</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>ખેડૂત · Farmer</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>ખેતમજૂર · Farm labourer</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>દૈનિક મજૂરી · Daily wages</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>ઘરેલુ સહાયક · Domestic helper</span><span class="b"></span><span class="b"></span></div>
+<div class="m"><span>ગૃહિણી, કામ નથી · Housewife, no job</span><span class="b"></span><span class="b"></span></div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 17px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center"><div class="l" style="display: flex; gap: 9px; align-items: flex-start"><span class="n" style="font-size: 14px">16</span><span><span style="font-weight: 600">લગ્ન વખતે માતાની ઉંમર</span><br>Mother's age at first marriage</span></div><div class="p"><span></span><span></span></div></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center"><div class="l" style="display: flex; gap: 9px; align-items: flex-start"><span class="n" style="font-size: 14px">17</span><span><span style="font-weight: 600">આ જન્મ વખતે માતાની ઉંમર</span><br>Mother's age at this birth</span></div><div class="p"><span></span><span></span></div></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center"><div class="l" style="display: flex; gap: 9px; align-items: flex-start"><span class="n" style="font-size: 14px">18</span><span><span style="font-weight: 600">જીવિત જન્મેલાં કુલ બાળકો, આ બાળક સાથે</span><br>Children born alive, with this child</span></div><div class="p"><span></span><span></span></div></div>
+</div></div>
+</div>
+<section style="border: 1.7px solid #14503c; border-radius: 6px; padding: 9px 14px 12px; display: flex; flex-direction: column; gap: 7px">
+<div style="font-size: 14px; line-height: 19px"><span style="font-weight: 600">આ માહિતી મારી જાણ મુજબ સાચી છે. મેં બધાં સ્પેલિંગ તપાસ્યાં છે. જન્મ નોંધણી માટે હોસ્પિટલ આ માહિતી અને આધાર નંબર વાપરી શકે.</span><br>These details are true to my knowledge. I have checked every spelling. The hospital may use these details and the Aadhaar numbers to register the birth.</div>
+<div class="r" style="grid-template-columns: 1.3fr 1.3fr 0.8fr"><div style=""><div class="l">સહી / અંગૂઠો · Signature / thumb</div><div class="w" style="height: 40px"></div></div><div style=""><div class="l">નામ, સંબંધ · Name, relation</div><div class="w" style="height: 40px"></div></div><div style=""><div class="l">તારીખ · Date</div><div class="w" style="height: 40px"></div></div></div>
+</section>
+</div></template>
+<template id="p4"><div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 40px 44px 40px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; color: #161616; font-family: 'Hind Vadodara', sans-serif">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 26px; border-bottom: 2.5px solid #14503c; padding-bottom: 9px">
+<div style="flex: 1 1 0"><h1 style="margin: 0; font-size: 21px; line-height: 28px; font-weight: 700; color: #14503c">હોસ્પિટલ વિભાગ · Hospital part</h1>
+<div style="display: flex; align-items: flex-end; gap: 10px; margin-top: 2px"><span class="l" style="flex: none">માતાનું નામ · Mother's name</span><span style="flex: 1 1 0; height: 25px; border-bottom: 1.4px solid #222"></span></div></div>
+<div style="flex: none; text-align: right; font-size: 13.5px; line-height: 18px"><span style="font-weight: 600">Madhuvan Maternity &amp; Eye Hospital</span><br>હોસ્પિટલ ભરે · Hospital fills<br><span style="font-weight: 700; color: #14503c">પાનું 4 / 4 · Page 4 of 4</span></div>
+</header>
+<section style="display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 18px"><div style="display: flex; flex-direction: column; align-items: flex-start; border-right: 2px solid #14503c; padding-right: 10px"><div style="font-size: 15px; line-height: 20px; font-weight: 700; color: #14503c">જન્મ પછી</div><div class="l">After birth<br>Doctor / nurse</div></div><div style="display: flex; flex-direction: column; gap: 11px"><div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 6px"><div><div class="l" style="margin-bottom: 4px"><span class="n" style="display: inline-block; font-size: 13.5px; min-width: 24px; height: 24px; line-height: 26px; margin-right: 7px">1</span>જન્મ તારીખ · Birth date (DD MM YYYY)</div><div class="p"><span></span><span></span><i></i><span></span><span></span><i></i><span></span><span></span><span></span><span></span></div></div>
+<div><div class="l" style="margin-bottom: 4px">સમય · Time</div><div class="x" style="gap: 7px"><div class="p"><span></span><span></span><b style="align-self: center; font-size: 24px; line-height: 24px; padding: 0 1px">:</b><span></span><span></span></div><div style="display: flex; flex-direction: column; gap: 3px"><span class="t"><span class="b"></span>AM</span><span class="t"><span class="b"></span>PM</span></div></div></div></div>
+<div style="display: flex; gap: 34px; align-items: flex-end"><div><div class="l" style="margin-bottom: 4px"><span class="n" style="display: inline-block; font-size: 13.5px; min-width: 24px; height: 24px; line-height: 26px; margin-right: 7px">21</span>વજન · Weight</div><div class="x" style="gap: 8px"><div class="p"><span></span><b style="align-self: flex-end; font-size: 26px; line-height: 20px; padding: 0 1px">.</b><span></span><span></span><span></span></div><span class="l">kg</span></div></div>
+<div><div class="l" style="margin-bottom: 4px"><span class="n" style="display: inline-block; font-size: 13.5px; min-width: 24px; height: 24px; line-height: 26px; margin-right: 7px">22</span>અઠવાડિયાં · Weeks</div><div class="p"><span></span><span></span></div></div>
+<div style="flex: 1 1 0"><div class="l">ઇન્ડોર નં. · Indoor no.</div><div class="w"></div></div></div>
+<div class="t" style="gap: 15px"><span class="n" style="display: inline-block; font-size: 13.5px; min-width: 24px; height: 24px; line-height: 26px; margin-right: 7px">2</span><span class="t"><span class="b"></span>પુરુષ · Male</span><span class="t"><span class="b"></span>સ્ત્રી · Female</span><span class="t"><span class="b"></span>ટ્રાન્સજેન્ડર · Transgender</span></div>
+<div class="t" style="gap: 13px"><span class="n" style="display: inline-block; font-size: 13.5px; min-width: 24px; height: 24px; line-height: 26px; margin-right: 7px">20</span><span class="t"><span class="b"></span>નોર્મલ · Normal</span><span class="t"><span class="b"></span>સિઝેરિયન · Caesarean</span><span class="t"><span class="b"></span>Forceps / Vacuum</span></div>
+<div class="t" style="gap: 18px"><span class="t"><span class="b"></span>એક · Single</span><span class="t"><span class="b"></span>જોડિયાં · Twins</span><span style="display: flex; align-items: flex-end; gap: 8px">બાળક નં. · Baby no.<span style="width: 50px; height: 22px; border-bottom: 1.4px solid #222"></span></span></div>
+<div class="l"><span class="n" style="display: inline-block; font-size: 13.5px; min-width: 24px; height: 24px; line-height: 26px; margin-right: 7px">8, 19</span> Madhuvan Maternity &amp; Eye Hospital · ખાનગી સંસ્થા · Institutional, Private</div></div></section><section style="display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 18px"><div style="display: flex; flex-direction: column; align-items: flex-start; border-right: 2px solid #14503c; padding-right: 10px"><div style="font-size: 15px; line-height: 20px; font-weight: 700; color: #14503c">રજા પહેલાં</div><div class="l">Before discharge<br>Staff</div></div><div style="display: flex; flex-direction: column; gap: 11px"><div class="r" style="grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 9px; align-items: start">
+<span class="t"><span class="b"></span>માતાનો આધાર · Mother&#39;s Aadhaar</span><span class="t"><span class="b"></span>પિતાનો આધાર · Father&#39;s Aadhaar</span>
+<span class="t"><span class="b"></span><span>અટક બદલાઈ હોય તો લગ્ન પ્રમાણપત્ર<br><span class="l">Marriage certificate, if surname changed</span></span></span><span class="t"><span class="b"></span><span>સરનામાં અલગ હોય તો લાઈટ બિલ<br><span class="l">Light bill, if addresses differ</span></span></span>
+<span class="t"><span class="b"></span><span>નામ માતા-પિતાને વાંચી સંભળાવ્યાં<br><span class="l">Names read out to the parents</span></span></span><span class="t"><span class="b"></span><span>જન્મની વિગત ડિસ્ચાર્જ કાર્ડ સાથે મેળવી<br><span class="l">Matched with the discharge card</span></span></span>
+</div>
+<div class="r" style="grid-template-columns: 1fr 1fr"><div style=""><div class="l">સ્ટાફની સહી · Staff signature</div><div class="w" style="height: 34px"></div></div><div style=""><div class="l">ડૉક્ટરની સહી · Doctor&#39;s signature</div><div class="w" style="height: 34px"></div></div></div></div></section><section style="display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 18px"><div style="display: flex; flex-direction: column; align-items: flex-start; border-right: 2px solid #14503c; padding-right: 10px"><div style="font-size: 15px; line-height: 20px; font-weight: 700; color: #14503c">CRS એન્ટ્રી</div><div class="l">CRS entry<br>Person entering</div></div><div style="display: flex; flex-direction: column; gap: 11px"><div style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; border: 2.5px solid #14503c; border-radius: 5px; padding: 6px 12px"><span style="font-size: 15px; line-height: 20px; font-weight: 700; color: #14503c">છેલ્લી તારીખ · Last date<br>જન્મ + 21 દિવસ · Birth + 21 days</span><span style="width: 200px; height: 30px; border-bottom: 1.4px solid #222"></span></div>
+<div class="r" style="grid-template-columns: 1fr 1fr"><span class="t"><span class="b"></span><span>પહેલાં નોંધણી થઈ નથી<br><span class="l">Not registered before</span></span></span><span class="t"><span class="b"></span><span>અસલ ડિસ્ચાર્જ કાર્ડ અપલોડ કર્યું<br><span class="l">Original discharge card uploaded</span></span></span></div>
+<div class="r" style="grid-template-columns: 1fr 1.5fr"><div style=""><div class="l">એન્ટ્રી તારીખ · Entered on</div><div class="w"></div></div><div style=""><div class="l">CRS નંબર · CRS number</div><div class="w"></div></div></div>
+<div class="r" style="grid-template-columns: 1fr 1.5fr"><div style=""><div class="l">પાછી આવી · Sent back on</div><div class="w"></div></div><div style=""><div class="l">કારણ · Reason</div><div class="w"></div></div></div>
+<div class="r" style="grid-template-columns: 1fr 1.5fr"><div style=""><div class="l">મંજૂર · Approved on</div><div class="w"></div></div><div style=""><div class="l">એન્ટ્રી કરનારની સહી · Signature</div><div class="w"></div></div></div></div></section>
+</div></template>
+
+<script>
+/* Understands spoken Gujarati. No page code here, so it can be tested alone. */
+var Core = (function () {
+  'use strict';
+  /* ---------- Gujarati to English letters ---------- */
+  var C = { 'ક': 'K', 'ખ': 'KH', 'ગ': 'G', 'ઘ': 'GH', 'ઙ': 'N', 'ચ': 'CH', 'છ': 'CHH', 'જ': 'J', 'ઝ': 'Z', 'ઞ': 'N', 'ટ': 'T', 'ઠ': 'TH', 'ડ': 'D', 'ઢ': 'DH', 'ણ': 'N', 'ત': 'T', 'થ': 'TH', 'દ': 'D', 'ધ': 'DH', 'ન': 'N', 'પ': 'P', 'ફ': 'F', 'બ': 'B', 'ભ': 'BH', 'મ': 'M', 'ય': 'Y', 'ર': 'R', 'લ': 'L', 'વ': 'V', 'શ': 'SH', 'ષ': 'SH', 'સ': 'S', 'હ': 'H', 'ળ': 'L' };
+  var V = { 'અ': 'A', 'આ': 'A', 'ઇ': 'I', 'ઈ': 'I', 'ઉ': 'U', 'ઊ': 'U', 'ઋ': 'RU', 'એ': 'E', 'ઐ': 'AI', 'ઍ': 'E', 'ઓ': 'O', 'ઔ': 'AU', 'ઑ': 'O' };
+  var M = { 'ા': 'A', 'િ': 'I', 'ી': 'I', 'ુ': 'U', 'ૂ': 'U', 'ૃ': 'RI', 'ે': 'E', 'ૈ': 'AI', 'ૅ': 'E', 'ો': 'O', 'ૌ': 'AU', 'ૉ': 'O' };
+  var WORDS = { 'સોસાયટી': 'SOCIETY', 'સોસાઈટી': 'SOCIETY', 'કાઉન્ટી': 'COUNTY', 'એપાર્ટમેન્ટ': 'APARTMENT', 'એપાર્ટમેન્ટ્સ': 'APARTMENTS', 'ફ્લેટ': 'FLAT', 'ફ્લેટ્સ': 'FLATS', 'રોડ': 'ROAD', 'નગર': 'NAGAR', 'પાર્ક': 'PARK', 'ટાવર': 'TOWER', 'ટાવર્સ': 'TOWERS', 'રેસીડેન્સી': 'RESIDENCY', 'રેસિડેન્સી': 'RESIDENCY', 'રેસિડેન્સીસ': 'RESIDENCES', 'હાઇટ્સ': 'HEIGHTS', 'હાઈટ્સ': 'HEIGHTS', 'બંગ્લોઝ': 'BUNGALOWS', 'બંગલોઝ': 'BUNGALOWS', 'કોમ્પ્લેક્સ': 'COMPLEX', 'સ્ટેશન': 'STATION', 'સ્કૂલ': 'SCHOOL', 'હોસ્પિટલ': 'HOSPITAL', 'સર્કલ': 'CIRCLE', 'કોલોની': 'COLONY', 'ડુપ્લેક્સ': 'DUPLEX', 'વિલા': 'VILLA', 'હાઉસિંગ': 'HOUSING', 'બોર્ડ': 'BOARD', 'પાસે': 'NEAR', 'નજીક': 'NEAR', 'સામે': 'OPP', 'પાછળ': 'BEHIND', 'મેઇન': 'MAIN', 'મેઈન': 'MAIN', 'સ્ટ્રીટ': 'STREET', 'મંદિર': 'MANDIR', 'ગાર્ડન': 'GARDEN', 'ગ્રીન': 'GREEN', 'સિટી': 'CITY', 'હાઉસ': 'HOUSE', 'બ્લોક': 'BLOCK', 'ફેઝ': 'PHASE', 'વડોદરા': 'VADODARA', 'સિંહ': 'SINH', 'ગુજરાત': 'GUJARAT', 'રાજસ્થાન': 'RAJASTHAN', 'મહારાષ્ટ્ર': 'MAHARASHTRA', 'મધ્યપ્રદેશ': 'MADHYA PRADESH', 'અમદાવાદ': 'AHMEDABAD', 'મહેસાણા': 'MAHESANA', 'છોટાઉદેપુર': 'CHHOTAUDEPUR', 'પ્રજાપતિ': 'PRAJAPATI', 'ગણપતિ': 'GANPATI', 'શ્રી': 'SHREE', 'ગોત્રી': 'GOTRI', 'એ': 'A', 'બી': 'B', 'સી': 'C', 'ડી': 'D' };
+
+  function word(w) {
+    w = w.replace(/[\u200c\u200d]/g, '');
+    if (WORDS[w]) return WORDS[w];
+    if (!/[\u0A80-\u0AFF]/.test(w)) return w.toUpperCase();
+    /* split into letters: {c: consonants, v: vowel or '' for a silent-able A} */
+    var S = [], i = 0;
+    w = w.replace(/જ્ઞ/g, 'ગ્ન');
+    while (i < w.length) {
+      var ch = w[i], o;
+      if (C[ch]) {
+        o = { c: [ch], v: null };
+        while (w[i + 1] === '્' && C[w[i + 2]]) { o.c.push(w[i + 2]); i += 2; }
+        i++;
+        if (w[i] === '્') { o.v = ''; i++; } else if (M[w[i]]) { o.v = M[w[i]]; i++; }
+        S.push(o);
+      } else if (V[ch]) { S.push({ c: [], v: V[ch] }); i++; }
+      else if (ch === 'ં' || ch === 'ઁ') { if (S.length) S[S.length - 1].n = true; i++; }
+      else { if (!/[઼ઃ]/.test(ch)) S.push({ c: [], v: ch }); i++; }
+    }
+    /* which unwritten A sounds are silent: last one, then every second one from the right */
+    var L = S.length - 1;
+    for (i = L; i >= 0; i--) {
+      if (S[i].v !== null) continue;
+      if (i === L) { S[i].v = i > 0 && !S[i].n && !(S[i].c.length > 1 && (/[રયવમ]/.test(S[i].c[S[i].c.length - 1]) || S[i].c.join('') === 'ષણ')) ? '' : 'A'; continue; }
+      var nx = S[i + 1];
+      S[i].v = i > 0 && S[i].c.length === 1 && !S[i].n && S[i - 1].v !== '' && !S[i - 1].n && nx.c.length === 1 && nx.v !== '' ? '' : 'A';
+    }
+    return S.map(function (s, k) {
+      var c = s.c.map(function (x) { return C[x]; }).join('').replace('KSH', 'KSH').replace(/CHCHH?/, 'CHCHH').replace(/^SHV/, 'SHW');
+      var nxt = S[k + 1] && S[k + 1].c[0];
+      return c + s.v + (s.n ? (nxt && /[પફબભમ]/.test(nxt) ? 'M' : 'N') : '');
+    }).join('');
+  }
+  function toEnglish(t) { return tidy(t).split(' ').map(function (x) { var m = x.match(/^(.*?)([,.\-]*)$/); return m[1].split('-').map(word).join('-') + m[2]; }).join(' ').trim(); }
+  function tidy(s) { return String(s || '').replace(/[।]/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+  /* ---------- numbers ---------- */
+  var N = {};
+  ('શૂન્ય,ઝીરો,જીરો=0|એક,વન=1|બે,ટૂ=2|ત્રણ,થ્રી=3|ચાર,ફોર=4|પાંચ,ફાઇવ,ફાઈવ=5|છ,સિક્સ=6|સાત,સેવન=7|આઠ,એઇટ,એઈટ=8|નવ,નાઇન,નાઈન=9|દસ,દશ,ટેન=10|અગિયાર=11|બાર=12|તેર=13|ચૌદ=14|પંદર=15|સોળ=16|સત્તર=17|અઢાર=18|ઓગણીસ=19|વીસ=20|એકવીસ=21|બાવીસ=22|ત્રેવીસ,તેવીસ=23|ચોવીસ=24|પચ્ચીસ,પચીસ=25|છવ્વીસ=26|સત્તાવીસ,સત્યાવીસ=27|અઠ્ઠાવીસ,અઠ્યાવીસ=28|ઓગણત્રીસ=29|ત્રીસ=30|એકત્રીસ=31|બત્રીસ=32|તેત્રીસ=33|ચોત્રીસ=34|પાંત્રીસ=35|છત્રીસ=36|સાડત્રીસ=37|આડત્રીસ=38|ઓગણચાલીસ=39|ચાલીસ=40|એકતાલીસ=41|બેતાલીસ=42|ત્રેતાલીસ=43|ચુંમાલીસ,ચુમ્માલીસ=44|પિસ્તાલીસ=45|છેતાલીસ=46|સુડતાલીસ=47|અડતાલીસ=48|ઓગણપચાસ=49|પચાસ=50|એકાવન=51|બાવન=52|ત્રેપન=53|ચોપન=54|પંચાવન=55|છપ્પન=56|સત્તાવન=57|અઠ્ઠાવન=58|ઓગણસાઠ=59|સાઠ,સાઈઠ=60|એકસઠ=61|બાસઠ=62|ત્રેસઠ=63|ચોસઠ=64|પાંસઠ=65|છાસઠ=66|સડસઠ=67|અડસઠ=68|અગણોસિત્તેર=69|સિત્તેર=70|એકોતેર=71|બોતેર=72|તોતેર=73|ચુમોતેર,ચુંમોતેર=74|પંચોતેર=75|છોતેર=76|સિત્યોતેર=77|ઇઠ્યોતેર,ઈઠ્યોતેર=78|ઓગણાએંસી,અગણ્યાએંશી=79|એંસી,એંશી=80|એક્યાસી=81|બ્યાસી=82|ત્યાસી=83|ચોર્યાસી=84|પંચાસી,પંચ્યાસી=85|છ્યાસી=86|સિત્યાસી=87|ઇઠ્યાસી,ઈઠ્યાસી=88|નેવ્યાસી=89|નેવું,નેવુ=90|એકાણું=91|બાણું=92|ત્રાણું=93|ચોરાણું=94|પંચાણું=95|છન્નું=96|સત્તાણું=97|અઠ્ઠાણું=98|નવ્વાણું=99|zero=0|one=1|two=2|three=3|four=4|five=5|six=6|seven=7|eight=8|nine=9|ten=10')
+    .split('|').forEach(function (p) { var a = p.split('='); a[0].split(',').forEach(function (w) { N[w] = +a[1]; }); });
+  function latin(s) { return String(s || '').replace(/[૦-૯]/g, function (c) { return c.charCodeAt(0) - 0x0AE6; }); }
+  /* list of tokens: numbers stay text ("05"), words stay words */
+  function tokens(s) {
+    var o = [];
+    latin(s).toLowerCase().replace(/(\d)\.(\d)/g, '$1 . $2').replace(/(\d)[:](\d)/g, '$1 $2').replace(/(\d)([^\d\s])/g, '$1 $2').replace(/([^\d\s])(\d)/g, '$1 $2')
+      .split(/[\s,\-\/।]+/).forEach(function (w) {
+        if (!w) return;
+        if (/^\d+$/.test(w)) return o.push({ d: w, n: +w });
+        if (w === '.' || /^(પોઇન્ટ|પોઈન્ટ|point|દશાંશ)$/.test(w)) return o.push({ w: '.' });
+        w = w.replace(/\.$/, '');
+        if (w in N) return o.push({ d: String(N[w]), n: N[w] });
+        var h = w.match(/^(.+)સો$/);
+        if (h && h[1] in N) return o.push({ d: String(N[h[1]] * 100), n: N[h[1]] * 100, hundred: true });
+        if (w === 'બસો') return o.push({ d: '200', n: 200, hundred: true });
+        if (w === 'સો' && o.length && o[o.length - 1].n < 10 && o[o.length - 1].d) { var p = o.pop(); return o.push({ d: String(p.n * 100), n: p.n * 100, hundred: true }); }
+        o.push({ w: w });
+      });
+    /* five hundred + ninety */
+    for (var i = 0; i < o.length - 1; i++) if (o[i].hundred && o[i + 1].d && o[i + 1].n < 100) { o[i] = { d: String(o[i].n + o[i + 1].n), n: o[i].n + o[i + 1].n }; o.splice(i + 1, 1); }
+    return o;
+  }
+  function digits(s, len) {
+    var out = '', times = 1;
+    tokens(s).forEach(function (t) {
+      if (t.w && /^(ડબલ|double)$/.test(t.w)) times = 2;
+      else if (t.w && /^(ટ્રિપલ|ત્રિપલ|triple)$/.test(t.w)) times = 3;
+      else if (t.d) { out += t.d[0].repeat(times - 1) + t.d; times = 1; }
+    });
+    if (len === 10 && out.length > 10) out = out.replace(/^(\+?91|0)(?=\d{10}$)/, '');
+    return !len || out.length === len ? out : '';
+  }
+  function num(s) { var t = tokens(s).filter(function (x) { return x.d; }); return t.length === 1 ? String(t[0].n) : t.length === 2 && t[0].n < 10 && t[1].n < 10 ? '' + t[0].n + t[1].n : ''; }
+
+  /* ---------- date, time, weight ---------- */
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function dmy(d) { return two(d.getDate()) + '/' + two(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function dateOf(y, m, d) { var t = new Date(y, m - 1, d); return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d ? t : null; }
+  function parseDmy(s) { var a = String(s || '').match(/^(\d\d)\/(\d\d)\/(\d{4})$/); return a ? dateOf(+a[3], +a[2], +a[1]) : null; }
+  var MON = [/જાન્યુ|jan/, /ફેબ્રુ|feb/, /માર્ચ|mar/, /એપ્રિલ|apr/, /^મે$|may/, /જૂન|જુન|jun/, /જુલાઈ|જુલાઇ|જૂલાઈ|jul/, /ઓગસ્ટ|ઑગસ્ટ|aug/, /સપ્ટે|sep/, /ઓક્ટો|ઑક્ટો|oct/, /નવેમ્બર|nov/, /ડિસે|ડીસે|dec/];
+  function date(s, now) {
+    now = now || new Date();
+    var l = latin(s).trim(), back = /પરમ\s?દિવસે?|પરમદહાડે/.test(l) ? 2 : /ગઈ\s?કાલે?|ગઇ\s?કાલે?|yesterday/.test(l) ? 1 : /આજે?|today/.test(l) ? 0 : -1;
+    if (back >= 0) return dmy(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back));
+    var run = l.replace(/\D/g, ''), T = tokens(l), m = 0, d = 0, y = 0;
+    if (/^\d{8}$/.test(l) || /^\d{6}$/.test(l)) { d = +run.slice(0, 2); m = +run.slice(2, 4); y = +run.slice(4); }
+    else {
+      var nums = T.filter(function (t) { return t.d; });
+      T.forEach(function (t) { if (t.w) MON.forEach(function (r, i) { if (r.test(t.w)) m = i + 1; }); });
+      if (!nums.length) return '';
+      d = nums[0].n; var k = 1;
+      if (!m) { if (nums.length < 2) return ''; m = nums[1].n; k = 2; }
+      nums.slice(k).forEach(function (t) { if (/^\d{4}$/.test(t.d)) y = t.n; else if (t.n >= 25 && t.n < 60) y = t.n; });
+    }
+    if (y && y < 100) y += 2000;
+    if (!y) { y = now.getFullYear(); var g = dateOf(y, m, d); if (g && g > now) y--; }
+    var r = dateOf(y, m, d);
+    return r ? dmy(r) : '';
+  }
+  /* returns {t: "9:35 AM"} or {h, m} when AM/PM was not said */
+  function time(s) {
+    var l = latin(s).toLowerCase(), T = tokens(l), a = T.filter(function (t) { return t.d; }).map(function (t) { return t.d; });
+    if (!a.length) return null;
+    var h, m = 0, H = /(^|\s)સાડા?(?=\s)/.test(l) ? 30 : /(^|\s)સવા(?=\s)/.test(l) ? 15 : /(^|\s)પોણા?(?=\s)/.test(l) ? -15 : 0;
+    if (/(^|\s)દોઢ/.test(l)) { h = 1; m = 30; } else if (/(^|\s)અઢી/.test(l)) { h = 2; m = 30; }
+    else if (a.length === 1 && /^\d{3,4}$/.test(a[0])) { h = +a[0].slice(0, -2); m = +a[0].slice(-2); }
+    else { h = +a[0]; m = a.length > 2 && a[1] === '0' ? +a[2] : +(a[1] || 0); if (H) { m = H; if (H < 0) { h -= 1; m = 45; if (!h) h = 12; } } }
+    if (h > 23 || m > 59) return null;
+    if (h > 12 || (h === 0)) return { t: (h % 12 || 12) + ':' + two(m) + ' ' + (h < 12 ? 'AM' : 'PM') };
+    var p = /\bp\.?\s?m\b|પીએમ|પી એમ/.test(l) ? 'PM' : /\ba\.?\s?m\b|એએમ|એ એમ/.test(l) ? 'AM' : /સવાર|પરોઢ|morning/.test(l) ? (h === 12 ? '' : 'AM') : /બપોર/.test(l) ? (h === 11 || h === 10 ? 'AM' : 'PM') : /સાંજ|evening/.test(l) ? 'PM' : /રાત|night/.test(l) ? (h === 12 || h < 6 ? 'AM' : 'PM') : '';
+    return p ? { t: h + ':' + two(m) + ' ' + p } : { h: h, m: m };
+  }
+  function weight(s) {
+    var l = latin(s).toLowerCase(), T = tokens(l), g = null;
+    if (/અઢી/.test(l)) g = 2500; else if (/દોઢ/.test(l)) g = 1500;
+    else {
+      var i = -1, k = -1, nums = T.filter(function (t) { return t.d; });
+      T.forEach(function (t, j) { if (t.w === '.') i = j; if (t.w && /^(કિલો|કિલોગ્રામ|કીલો|kg|kilo|kilogram|કેજી)$/.test(t.w)) k = j; });
+      if (i > 0 && T[i - 1].d) {
+        var f = ''; for (var j = i + 1; j < T.length && T[j].d; j++) f += T[j].d;
+        if (f && f.length < 4) g = T[i - 1].n * 1000 + +(f + '000').slice(0, 3);
+      } else if (nums.length && /(^|\s)(સાડા|સવા|પોણા)\s/.test(l)) g = nums[0].n * 1000 + (/સાડા/.test(l) ? 500 : /સવા/.test(l) ? 250 : -250);
+      else if (nums.length === 1 && nums[0].n >= 300) g = nums[0].n;
+      else if (nums.length === 1 && k >= 0) g = nums[0].n * 1000;
+      else if (nums.length === 2 && nums[0].n < 10 && nums[1].n >= 100 && nums[1].n < 1000) g = nums[0].n * 1000 + nums[1].n;
+    }
+    return g !== null && g >= 300 && g <= 7000 ? (g / 1000).toFixed(3) : '';
+  }
+
+  /* ---------- choices ---------- */
+  function choose(s, list) {
+    var l = latin(s).toLowerCase().trim();
+    for (var i = 0; i < list.length; i++) if (list[i].re && list[i].re.test(l)) return list[i];
+    return null;
+  }
+  function near(a, b) {
+    var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) { var q = p[0]; p[0] = i; for (j = 1; j <= b.length; j++) { var x = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = x; } }
+    return p[b.length];
+  }
+  /* closest name in a list of English names, or '' when it is not clear */
+  function closest(s, names) {
+    var bone = function (x) { return x.toUpperCase().replace(/[^A-Z]/g, '').replace(/W/g, 'V').replace(/TH/g, 'T').replace(/([A-Z])\1/g, '$1'); };
+    var w = bone(/[\u0A80-\u0AFF]/.test(s) ? toEnglish(s.replace(/વોર્ડ|વૉર્ડ/g, '')) : s.replace(/ward/i, ''));
+    if (!w) return '';
+    var r = names.map(function (n) { return [near(w, bone(n)), n]; }).sort(function (a, b) { return a[0] - b[0]; });
+    return r[0][0] <= Math.max(1, Math.floor(w.length / 4)) && (r.length < 2 || r[1][0] > r[0][0]) ? r[0][1] : '';
+  }
+
+  /* ---------- WhatsApp message ---------- */
+  var LINES = [['Father', 'f', 'name'], ['Father mobile', 'fmo'], ['Father e-mail', 'fem'], ['Mother', 'm', 'name'], ['Mother mobile', 'mmo'], ['Mother e-mail', 'mem'], ['Child', 'c', 'name'],
+    ['6 Building', 'abldg', 'both'], ['6 Locality', 'aloc', 'both'], ['6 House', 'ahouse'], ['6 Type', 'atype'], ['6 Place', 'atown', 'both'], ['6 Taluka', 'asub', 'both'], ['6 District', 'adist', 'both'], ['6 State', 'astate', 'both'], ['6 PIN', 'apin'], ['6 Ward', 'award'],
+    ['7 Permanent', 'same'],
+    ['7 Building', 'pbldg', 'both'], ['7 Locality', 'ploc', 'both'], ['7 House', 'phouse'], ['7 Type', 'ptype'], ['7 Place', 'ptown', 'both'], ['7 Taluka', 'psub', 'both'], ['7 District', 'pdist', 'both'], ['7 State', 'pstate', 'both'], ['7 PIN', 'ppin'], ['7 Ward', 'pward'],
+    ['10 Mother lives', 'res'], ['10 Type', 'rtype'], ['10 Place', 'rtown', 'both'], ['10 Taluka', 'rsub', 'both'], ['10 District', 'rdist', 'both'], ['10 State', 'rstate', 'both'],
+    ['12 Father education', 'fed'], ['13 Mother education', 'med'], ['11 Father religion', 'fre'], ['11 Mother religion', 'mre'], ['14 Father occupation', 'foc'], ['15 Mother occupation', 'moc'],
+    ['16 Age at marriage', 'agemar'], ['17 Age now', 'agenow'], ['18 Children born alive', 'kids'],
+    ['1 Birth date', 'dob'], ['1 Time', 'time'], ['21 Weight', 'wt'], ['22 Weeks', 'wk'], ['2 Sex', 'sex'], ['20 Delivery', 'del'], ['Indoor no', 'indoor']];
+  var HEAD = 'BIRTH FORM, SPOKEN DRAFT';
+  function message(v) {
+    var o = ['*' + HEAD + '*', 'બોલીને ભરેલું ફોર્મ'];
+    LINES.forEach(function (L) {
+      var a, g, k = L[1];
+      if (L[2] === 'name') {
+        if (k === 'c' && v.notnamed) return o.push(L[0] + ': not decided');
+        a = [1, 2, 3].map(function (i) { return v[k + i] || ''; }); g = [1, 2, 3].map(function (i) { return v[k + i + 'g'] || ''; });
+        if (a.join('') || g.join('')) o.push(L[0] + ': ' + a.join(' / ') + ' = ' + g.join(' / '));
+      } else if (k === 'same') { if (v.same !== undefined) o.push(L[0] + ': ' + (v.same ? 'same as 6' : 'different')); }
+      else if (v[k]) o.push(L[0] + ': ' + v[k] + (L[2] && v[k + 'g'] ? ' = ' + v[k + 'g'] : ''));
+    });
+    return o.join('\n');
+  }
+  function read(t) {
+    t = String(t || '');
+    if (t.indexOf(HEAD) < 0) return null;
+    var v = {};
+    t.split(/\r?\n/).forEach(function (l) {
+      var i = l.indexOf(':'); if (i < 0) return;
+      var name = l.slice(0, i).replace(/^[\s>*_]+/, '').trim(), val = l.slice(i + 1).trim();
+      var L = LINES.filter(function (x) { return x[0] === name; })[0]; if (!L || !val) return;
+      var k = L[1], p = val.split(' = ');
+      if (L[2] === 'name') {
+        if (/^not decided/.test(val)) { v.notnamed = true; return; }
+        [['', p[0]], ['g', p[1]]].forEach(function (z) { if (z[1]) z[1].split('/').forEach(function (x, j) { if (j < 3 && x.trim()) v[k + (j + 1) + z[0]] = x.trim(); }); });
+      } else if (k === 'same') v.same = /^same/.test(val);
+      else if (L[2]) { v[k] = p[0].trim(); if (p[1]) v[k + 'g'] = p[1].trim(); }
+      else v[k] = val;
+    });
+    return v;
+  }
+  function splitName(s) { var a = tidy(s).split(' ').filter(Boolean); return a.length < 2 ? [a[0] || '', '', ''] : [a[0], a.slice(1, -1).join(' '), a[a.length - 1]]; }
+  return { toEnglish: toEnglish, tidy: tidy, digits: digits, num: num, date: date, time: time, weight: weight, choose: choose, closest: closest, message: message, read: read, splitName: splitName, parseDmy: parseDmy, dmy: dmy, latin: latin, LINES: LINES };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+
+</script>
+<script>
+(function () {
+'use strict';
+var PHONE = '919737312255';
+var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a1.2 1.2 0 0 0-2.4 0 4.6 4.6 0 0 1-9.2 0A1.2 1.2 0 0 0 5 11a7 7 0 0 0 5.8 6.9V20H8.500a1.200 1.200 0 0 0 0 2.400h7a1.200 1.200 0 0 0 0-2.400h-2.300v-2.100A7 7 0 0 0 19 11Z"/></svg>';
+var WARD = 'Adarshnagar,Akota,Atladara,Atladara UCHC,Bapod,Bhayli,Bill,Chhani,Chhani UCHC,Danteshwar,Diwalipura,Ektanagar,Fateganj,Fatepura,Gajarawadi,Gokulnagar,Gorwa,Gotri,Harni,Kapurai,Khodiyarnagar,Kishanwadi,Kishanwadi UCHC,Makarpura,Maneja,Manjalpur,Manjalpur UCHC,Mujmahuda,Navapura,Navayard,Navi Dharti,Panigate,Ramdevnagar,Sama,Sawad,Shiyabag,Subhanpura,Sudamapuri,Tandalja,Tarsali,Undera,Vadsar,Warsiya,Yamunamil'.split(',');
+function o(v, gu, en, re) { return { v: v, gu: gu, en: en === undefined ? v : en, re: re }; }
+/* order matters: the narrower words are tried first */
+var EDU = [o('12', 'ધોરણ 12', '', /^(ધોરણ |std |class )?(12|બાર)/), o('11', 'ધોરણ 11', '', /^(ધોરણ )?(11|અગિયાર)/), o('10', 'ધોરણ 10', '', /^(ધોરણ )?(10|દસ|દશ)|એસએસસી|ssc/), o('9', 'ધોરણ 9', '', /^(ધોરણ )?(9|નવ)/), o('8', 'ધોરણ 8', '', /^(ધોરણ )?(8|આઠ)/), o('7', 'ધોરણ 7', '', /^(ધોરણ )?(7|સાત)/), o('6', 'ધોરણ 6', '', /^(ધોરણ )?(6|છ)(\s|$)/), o('5', 'ધોરણ 5', '', /^(ધોરણ )?(5|પાંચ)/), o('4', 'ધોરણ 4', '', /^(ધોરણ )?(4|ચાર)/), o('3', 'ધોરણ 3', '', /^(ધોરણ )?(3|ત્રણ)/), o('2', 'ધોરણ 2', '', /^(ધોરણ )?(2|બે)(\s|$)/), o('1', 'ધોરણ 1', '', /^(ધોરણ )?(1|એક|પહેલું)(\s|$)/),
+  o('ITI', 'ITI', '', /iti|આઈ\s?ટી\s?આઈ|આઇ\s?ટી\s?આઇ/), o('PG diploma', 'PG ડિપ્લોમા', 'PG diploma', /(પી ?જી|pg|પોસ્ટ).*(ડિપ્લોમા|diploma)/), o('Diploma, certificate', 'ડિપ્લોમા', 'Diploma', /ડિપ્લોમા|diploma/), o('Post graduate', 'અનુસ્નાતક', 'Post graduate', /અનુસ્નાતક|પોસ્ટ|post|માસ્ટર|master|^એમ ?(એ|કોમ|એસસી|બીએ|ટેક)|^m\.? ?(a|com|sc|ba|tech)\b/), o('Graduate', 'સ્નાતક', 'Graduate', /સ્નાતક|ગ્રેજ્યુએટ|graduat|કોલેજ|^બી ?(એ|કોમ|એસસી|ટેક|ઈ|ઇ|બીએ|એડ)|^b\.? ?(a|com|sc|tech|e|ba|ed)\b/), o('M.Phil', 'M.Phil', '', /phil|ફિલ/), o('Ph.D. or above', 'Ph.D. કે વધુ', '', /ph\.? ?d|પી ?એચ ?ડી|ડોક્ટરેટ/), o('Literate, no school', 'શાળા વગર ભણેલ', 'Literate, no school', /શાળા વગર|સ્કૂલ વગર/), o('Not literate', 'નિરક્ષર', 'Not literate', /નિરક્ષર|અભણ|ભણેલ.? નથી|ભણ્યા નથી/)];
+var REL = [o('Hindu', 'હિન્દુ', 'Hindu', /હિન્દુ|હિંદુ|hindu/), o('Muslim', 'મુસ્લિમ', 'Muslim', /મુસ્લિમ|muslim|ઇસ્લામ/), o('Christian', 'ખ્રિસ્તી', 'Christian', /ખ્રિસ્તી|ક્રિશ્ચિયન|christ/), o('Sikh', 'શીખ', 'Sikh', /શીખ|sikh/), o('Buddhist', 'બૌદ્ધ', 'Buddhist', /બૌદ્ધ|budd/), o('Jain', 'જૈન', 'Jain', /જૈન|jain/), o('Other', 'અન્ય', 'Other', /અન્ય|બીજો|other/)];
+var OCC = [o('Housewife, no job', 'ગૃહિણી, કામ નથી', 'Housewife, no job', /ગૃહિણી|હાઉસ ?વાઈફ|હાઉસ ?વાઇફ|house ?wife|ઘરકામ|કામ નથી|કંઈ નહીં/), o('Government job', 'સરકારી નોકરી', 'Government job', /સરકારી|ગવર્નમેન્ટ|government/), o('Private job', 'ખાનગી નોકરી', 'Private job', /ખાનગી|પ્રાઇવેટ|પ્રાઈવેટ|private|કંપની/), o('Own business', 'પોતાનો ધંધો', 'Own business', /ધંધો|બિઝનેસ|દુકાન|વેપાર|business/), o('Employer, has paid staff', 'નોકરીદાતા', 'Has paid staff', /નોકરીદાતા|માલિક/), o('Farm labourer', 'ખેતમજૂર', 'Farm labourer', /ખેત ?મજૂર/), o('Farmer', 'ખેડૂત', 'Farmer', /ખેડૂત|ખેતી|farm/), o('Daily wages', 'દૈનિક મજૂરી', 'Daily wages', /મજૂર|છૂટક/), o('Domestic helper', 'ઘરેલુ સહાયક', 'Domestic helper', /ઘરેલુ|ઘરઘાટી/)];
+var YES = [o('n', 'ના', 'No', /^(ના|નહીં|નથી|no)|અલગ/), o('y', 'હા', 'Yes', /^(હા|yes|જી)|એક જ|સરખું/)];
+var PLACE = [o('city', 'વડોદરા શહેર', 'Vadodara city', /વડોદરા|બરોડા|vadodara|baroda/), o('Village', 'ગામ', 'Village', /ગામ|village/), o('Town', 'બીજું શહેર', 'Another town', /શહેર|town/)];
+var TAL = [['Dabhoi', 'ડભોઈ', /ડભો/], ['Desar', 'ડેસર', /ડેસર/], ['Karjan', 'કરજણ', /કરજણ/], ['Padra', 'પાદરા', /પાદરા/], ['Savli', 'સાવલી', /સાવલી/], ['Sinor', 'શિનોર', /શિનોર|સિનોર/], ['Vadodara', 'વડોદરા', /વડોદરા/], ['Vaghodia', 'વાઘોડિયા', /વાઘોડ/]].map(function (t) { return o(t[0], t[1], t[0], t[2]); }).concat([o('other', 'બીજો તાલુકો', 'Another', /બીજો/)]);
+
+/* one question = one screen. p: paper page, n: number on the paper */
+function person(k, who, en, n) {
+  return [{ k: k, p: 1, n: n, q: who + 'નું પૂરું નામ બોલો', en: en + "'s full name", eg: 'નામ, વચ્ચેનું નામ, અટક', t: 'name', s: en }, { k: k + 'mo', p: 1, n: n, q: who + 'નો મોબાઇલ નંબર', en: en + "'s mobile", eg: 'દસ આંકડા બોલો', t: 'digits', len: 10, s: en + ' mobile', opt: 1 }];
+}
+function place(k, n, sec, when) {
+  var on = function (x) { return function (v) { return (!when || when(v)) && (!x || x(v)); }; }, out = function (v) { return v[k + 'where'] && v[k + 'where'] !== 'city'; }, short = k === 'r', en = sec[1];
+  var a = [{ k: k + 'where', q: sec[0] + ': ક્યાં?', en: en + ': where?', t: 'opt', list: PLACE, s: 'Where' },
+    { k: k + 'town', q: 'ગામ કે શહેરનું નામ', en: 'Name of village or town', t: 'both', when: out, s: 'Village / town' },
+    { k: k + 'tal', q: 'તાલુકો', en: 'Taluka', t: 'opt', list: TAL, when: out, s: 'Taluka' },
+    { k: k + 'sub', q: 'બીજા તાલુકાનું નામ', en: 'Name of the taluka', t: 'both', when: function (v) { return out(v) && v[k + 'tal'] === 'other'; }, s: 'Taluka name' },
+    { k: k + 'dist', q: 'જિલ્લાનું નામ', en: 'District', t: 'both', when: function (v) { return out(v) && v[k + 'tal'] === 'other'; }, s: 'District' },
+    { k: k + 'state', q: 'રાજ્યનું નામ', en: 'State', t: 'both', when: function (v) { return out(v) && v[k + 'tal'] === 'other'; }, s: 'State' }];
+  if (!short) a = a.concat([{ k: k + 'bldg', q: 'મકાન કે સોસાયટીનું નામ', en: 'Building or society', t: 'both', s: 'Building', opt: 1 }, { k: k + 'loc', q: 'વિસ્તાર અને રોડ', en: 'Locality and road', t: 'both', s: 'Locality' }, { k: k + 'house', q: 'ઘર નંબર', en: 'House number', eg: 'જેમ કે: 12', t: 'plain', s: 'House no.' }, { k: k + 'pin', q: 'પિન કોડ', en: 'PIN code', eg: 'છ આંકડા બોલો', t: 'digits', len: 6, s: 'PIN' }, { k: k + 'ward', q: 'કયો વોર્ડ?', en: 'VMC ward', eg: 'ખબર ન હોય તો આગળ વધો', t: 'ward', when: function (v) { return v[k + 'where'] === 'city'; }, s: 'Ward', opt: 1 }]);
+  return a.map(function (x) { x.p = 2; x.n = n; x.when = on(x.when); return x; });
+}
+var Q = [].concat(person('f', 'પિતા', 'Father', 4), person('m', 'માતા', 'Mother', 5),
+  [{ k: 'cn', p: 1, n: 3, q: 'બાળકનું નામ નક્કી છે?', en: 'Is the child named?', t: 'opt', list: YES, s: 'Child named?' }, { k: 'c', p: 1, n: 3, q: 'બાળકનું પૂરું નામ બોલો', en: "Child's full name", eg: 'નામ, વચ્ચેનું નામ, અટક', t: 'name', when: function (v) { return v.cn === 'y'; }, s: 'Child' }],
+  place('a', 6, ['જન્મ સમયનું સરનામું', 'Address at birth']),
+  [{ k: 'sm', p: 2, n: 7, q: 'કાયમી સરનામું એ જ છે?', en: 'Is the permanent address the same?', t: 'opt', list: YES, s: 'Same address?' }],
+  place('p', 7, ['કાયમી સરનામું', 'Permanent address'], function (v) { return v.sm === 'n'; }),
+  [{ k: 'res', p: 2, n: 10, q: 'માતા સામાન્ય રીતે ક્યાં રહે છે?', en: 'Where does the mother usually live?', t: 'opt', list: [o('a', 'જન્મ સમયનું સરનામું', 'Address 6', /જન્મ|પહેલ|6|છ/), o('p', 'કાયમી સરનામું', 'Address 7', /કાયમી|7|સાત/), o('r', 'બીજે', 'Elsewhere', /બીજે/)], s: 'Mother lives' }],
+  place('r', 10, ['માતાનું રહેઠાણ', "Mother's home"], function (v) { return v.res === 'r'; }),
+  [{ k: 'fed', p: 3, n: 12, q: 'પિતા કેટલું ભણ્યા છે?', en: "Father's education", t: 'opt', list: EDU, s: 'Father education' }, { k: 'med', p: 3, n: 13, q: 'માતા કેટલું ભણ્યાં છે?', en: "Mother's education", t: 'opt', list: EDU, s: 'Mother education' },
+    { k: 'fre', p: 3, n: 11, q: 'પિતાનો ધર્મ', en: "Father's religion", t: 'opt', list: REL, s: 'Father religion' }, { k: 'mre', p: 3, n: 11, q: 'માતાનો ધર્મ', en: "Mother's religion", t: 'opt', list: REL, s: 'Mother religion' },
+    { k: 'foc', p: 3, n: 14, q: 'પિતા શું કામ કરે છે?', en: "Father's occupation", t: 'opt', list: OCC, s: 'Father work' }, { k: 'moc', p: 3, n: 15, q: 'માતા શું કામ કરે છે?', en: "Mother's occupation", t: 'opt', list: OCC, s: 'Mother work' },
+    { k: 'agemar', p: 3, n: 16, q: 'લગ્ન વખતે માતાની ઉંમર', en: "Mother's age at first marriage", t: 'num', lo: 10, hi: 50, s: 'Age at marriage' }, { k: 'agenow', p: 3, n: 17, q: 'આ જન્મ વખતે માતાની ઉંમર', en: "Mother's age at this birth", t: 'num', lo: 14, hi: 55, s: 'Age now' }, { k: 'kids', p: 3, n: 18, q: 'આ બાળક સાથે કુલ કેટલાં બાળકો જીવિત જન્મ્યાં?', en: 'Children born alive, with this child', t: 'num', lo: 1, hi: 15, s: 'Children' },
+    { k: 'dob', p: 4, n: 1, q: 'જન્મ તારીખ', en: 'Birth date', eg: 'જેમ કે: દસ જાન્યુઆરી', t: 'date', s: 'Birth date', dc: 1 }, { k: 'time', p: 4, n: 1, q: 'જન્મનો સમય', en: 'Birth time', eg: 'જેમ કે: સવારે નવ ને પાંત્રીસ', t: 'time', s: 'Time', dc: 1 }, { k: 'wt', p: 4, n: 21, q: 'બાળકનું વજન', en: 'Birth weight', eg: 'જેમ કે: બે કિલો આઠસો પચાસ ગ્રામ', t: 'weight', s: 'Weight, kg', dc: 1 }, { k: 'wk', p: 4, n: 22, q: 'કેટલા અઠવાડિયાં?', en: 'Weeks of pregnancy', t: 'num', lo: 20, hi: 44, s: 'Weeks', dc: 1 },
+    { k: 'sex', p: 4, n: 2, q: 'બાળક', en: 'Sex', t: 'opt', list: [o('Male', 'પુરુષ', 'Male', /પુરુષ|છોકરો|બાબો|દીકરો|^male|boy/), o('Female', 'સ્ત્રી', 'Female', /સ્ત્રી|છોકરી|બેબી|દીકરી|female|girl/), o('Transgender', 'ટ્રાન્સજેન્ડર', 'Transgender', /ટ્રાન્સ|trans/)], s: 'Sex', dc: 1 }, { k: 'del', p: 4, n: 20, q: 'ડિલિવરી કેવી રીતે થઈ?', en: 'Delivery', t: 'opt', list: [o('Normal', 'નોર્મલ', 'Normal', /નોર્મલ|normal/), o('Caesarean', 'સિઝેરિયન', 'Caesarean', /સિઝ|સીઝ|c.?section|caes|ces/), o('Forceps / Vacuum', 'Forceps / Vacuum', '', /ફોર્સેપ|વેક્યૂમ|વેક્યુમ|forcep|vacu/)], s: 'Delivery', dc: 1 }, { k: 'indoor', p: 4, n: '', q: 'ઇન્ડોર નંબર', en: 'Indoor number', t: 'plain', s: 'Indoor no.', opt: 1, dc: 1 }]);
+var GU = { 'Father': 'પિતા', 'Father mobile': 'પિતાનો મોબાઇલ', 'Mother': 'માતા', 'Mother mobile': 'માતાનો મોબાઇલ', 'Child named?': 'બાળકનું નામ નક્કી?', 'Child': 'બાળક', 'Where': 'ક્યાં', 'Village / town': 'ગામ / શહેર', 'Taluka': 'તાલુકો', 'Taluka name': 'તાલુકાનું નામ', 'District': 'જિલ્લો', 'State': 'રાજ્ય', 'Building': 'મકાન, સોસાયટી', 'Locality': 'વિસ્તાર, રોડ', 'House no.': 'ઘર નંબર', 'PIN': 'પિન', 'Ward': 'વોર્ડ', 'Same address?': 'કાયમી એ જ?', 'Mother lives': 'માતા ક્યાં રહે', 'Father education': 'પિતાનું ભણતર', 'Mother education': 'માતાનું ભણતર', 'Father religion': 'પિતાનો ધર્મ', 'Mother religion': 'માતાનો ધર્મ', 'Father work': 'પિતાનું કામ', 'Mother work': 'માતાનું કામ', 'Age at marriage': 'લગ્ન વખતે ઉંમર', 'Age now': 'હાલની ઉંમર', 'Children': 'જીવિત જન્મેલાં બાળકો', 'Birth date': 'જન્મ તારીખ', 'Time': 'સમય', 'Weight, kg': 'વજન, કિલો', 'Weeks': 'અઠવાડિયાં', 'Sex': 'જાતિ', 'Delivery': 'ડિલિવરી', 'Indoor no.': 'ઇન્ડોર નંબર' };
+var PG = ['નામ', 'સરનામું', 'પરિવાર', 'હોસ્પિટલ'];
+
+var v = {}, at = -1, app = document.getElementById('app'), hands = false, back = false;
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+function keep() { try { sessionStorage.setItem('mdv-birth', JSON.stringify({ v: v, at: at })); } catch (e) {} }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function $(s) { return app.querySelector(s); }
+function live() { return Q.filter(function (q) { return !q.when || q.when(v); }); }
+function has(q) { return q.t === 'name' ? !!(v[q.k + '1'] && v[q.k + '3'] && v[q.k + '1g'] && v[q.k + '3g']) : q.t === 'both' ? !!(v[q.k] && v[q.k + 'g']) : !!v[q.k]; }
+function shown(q) {
+  if (q.t === 'name') { var a = ['', 'g'].map(function (g) { return [1, 2, 3].map(function (i) { return v[q.k + i + g]; }).filter(Boolean).join(' '); }).filter(Boolean); return a.join(' · '); }
+  if (q.t === 'both') return [v[q.k], v[q.k + 'g']].filter(Boolean).join(' · ');
+  if (q.t === 'opt') { var h = q.list.filter(function (x) { return x.v === v[q.k]; })[0]; return h ? h.gu : ''; }
+  return v[q.k] || '';
+}
+
+/* ---------- listening ---------- */
+function stop() { if (rec) { var r = rec; rec = null; try { r.abort(); } catch (e) {} } document.querySelectorAll('.live').forEach(function (b) { b.classList.remove('live'); }); }
+function listen(btn, lang, done) {
+  if (rec) return stop();
+  if (!SR) return tell('આ ફોનમાં અહીં માઇક ચાલતું નથી. ખાનામાં ટેપ કરીને કીબોર્ડનું માઇક વાપરો.', 1);
+  var r = rec = new SR(), got = false;
+  r.lang = lang; r.interimResults = true; r.maxAlternatives = 4; r.continuous = false;
+  r.onresult = function (e) {
+    var x = e.results[e.results.length - 1], alt = Array.prototype.map.call(x, function (a) { return a.transcript.trim(); });
+    if (!x.isFinal) return tell(alt[0]);
+    got = true; hands = true; stop(); done(alt);
+  };
+  r.onerror = function (e) {
+    if (rec !== r) return; got = true; stop();
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { hands = false; tell('માઇકની પરવાનગી આપો: ઉપર તાળાના નિશાન પર ટેપ કરી Microphone ચાલુ કરો.', 1); }
+    else tell(e.error === 'network' ? 'ઇન્ટરનેટ નથી. ફરી પ્રયત્ન કરો.' : 'સંભળાયું નહીં. લાલ થાય પછી ફરી બોલો.', 1);
+  };
+  r.onend = function () { if (rec === r) { stop(); if (!got) tell('સંભળાયું નહીં. ફરી બોલો.', 1); } };
+  try { r.start(); btn.classList.add('live'); tell('બોલો…'); } catch (e) { stop(); }
+}
+function tell(t, bad) { var s = $('.say'); if (s) { s.textContent = t; s.classList.toggle('bad', !!bad); } }
+
+/* ---------- one question ---------- */
+function heard(q, alts) {
+  var r = '', i;
+  for (i = 0; i < alts.length && !r; i++) {
+    var s = Core.tidy(alts[i]);
+    if (q.t === 'digits') r = Core.digits(s, q.len);
+    else if (q.t === 'num') { r = Core.num(s); if (r && (+r < q.lo || +r > q.hi)) r = ''; }
+    else if (q.t === 'date') r = Core.date(s);
+    else if (q.t === 'weight') r = Core.weight(s);
+    else if (q.t === 'plain') r = Core.toEnglish(Core.latin(s));
+    else if (q.t === 'ward') r = Core.closest(s, WARD);
+    else if (q.t === 'time') { r = Core.time(s) || ''; }
+    else if (q.t === 'opt') { r = Core.choose(s, q.list); r = r ? r.v : ''; }
+    else r = s;
+  }
+  if (!r) return tell('"' + alts[0] + '" સમજાયું નહીં. ફરી બોલો.', 1);
+  if (q.t === 'time') { if (r.t) v.time = r.t; else { v.time = ''; v._t = r; paint(); return tell('સવારે કે સાંજે? નીચે ટેપ કરો.', 1); } }
+  else if (q.t === 'name' || q.t === 'both') both(q, r);
+  else v[q.k] = r;
+  keep(); paint(); tell('બરાબર હોય તો આગળ, નહીં તો ફરી બોલો.');
+}
+function both(q, s) {
+  var gu = /[\u0A80-\u0AFF]/.test(s) ? s : '', en = Core.toEnglish(s);
+  if (q.t === 'name') { var a = Core.splitName(en), g = Core.splitName(gu); [0, 1, 2].forEach(function (i) { v[q.k + (i + 1)] = a[i]; v[q.k + (i + 1) + 'g'] = g[i]; }); }
+  else { v[q.k] = en; v[q.k + 'g'] = gu; }
+}
+function field(k, lab, lang, mode) { return '<label class="f">' + lab + '<span class="in"><input data-k="' + k + '" value="' + esc(v[k]) + '" lang="' + (lang || 'en') + '" autocomplete="off" ' + (mode || '') + '></span></label>'; }
+function body(q) {
+  if (q.t === 'name' || q.t === 'both') {
+    var nm = q.t === 'name', g = nm ? [1, 2, 3].map(function (i) { return field(q.k + i + 'g', ['નામ', 'વચ્ચેનું નામ', 'અટક'][i - 1] + ' · ગુજરાતી', 'gu'); }) : [field(q.k + 'g', 'ગુજરાતી', 'gu')], e = nm ? [1, 2, 3].map(function (i) { return field(q.k + i, ['First', 'Middle', 'Surname'][i - 1] + ' · English'); }) : [field(q.k, 'English')];
+    var any = nm ? v[q.k + '1'] || v[q.k + '1g'] : v[q.k] || v[q.k + 'g'];
+    return any ? (nm ? '<p class="card">આધાર કાર્ડ જુઓ. બંને સ્પેલિંગ એ જ પ્રમાણે સુધારો.</p>' : '') + g.map(function (x, i) { return '<div style="display:grid;grid-template-columns:1fr;gap:6px">' + x + e[i] + '</div>'; }).join('') : '<button class="link" data-a="type">ટાઇપ કરવું છે</button>';
+  }
+  if (q.t === 'opt') return '<div class="opts">' + q.list.slice().sort(function (a, b) { return /^\d+$/.test(a.v) && /^\d+$/.test(b.v) ? b.v - a.v : 0; }).map(function (x) { return '<button data-v="' + esc(x.v) + '" class="' + (v[q.k] === x.v ? 'on' : '') + '">' + esc(x.gu) + (x.en && x.en !== x.gu && !/^\d/.test(x.en) ? '<small>' + esc(x.en) + '</small>' : '') + '</button>'; }).join('') + '</div>';
+  if (q.t === 'ward') return '<span class="in"><select data-k="' + q.k + '" aria-label="Ward"><option value="">ખબર નથી</option>' + WARD.map(function (w) { return '<option' + (w === v[q.k] ? ' selected' : '') + '>' + w + '</option>'; }).join('') + '</select></span>';
+  var h = field(q.k, q.en, 'en', { digits: 'inputmode="numeric" maxlength="' + q.len + '"', num: 'inputmode="numeric" maxlength="2"', weight: 'inputmode="decimal" placeholder="2.850"', date: 'inputmode="numeric" placeholder="10012027"', time: 'placeholder="9:35 AM"' }[q.t]);
+  if (q.t === 'time' && v._t) h += '<div class="opts"><button data-ap="AM">' + v._t.h + ':' + ('0' + v._t.m).slice(-2) + ' સવાર<small>AM</small></button><button data-ap="PM">' + v._t.h + ':' + ('0' + v._t.m).slice(-2) + ' સાંજ<small>PM</small></button></div>';
+  return h;
+}
+function bar(p) {
+  return '<nav class="bar">' + PG.map(function (t, i) { var a = live().filter(function (q) { return q.p === i + 1; }), d = a.filter(has).length; return '<button data-p="' + (i + 1) + '" class="' + (p === i + 1 ? 'on' : '') + '">' + (i + 1) + ' ' + t + '<i><b style="width:' + Math.round(100 * d / a.length) + '%"></b></i></button>'; }).join('') + '</nav>';
+}
+function paint() {
+  var q = at >= 0 && Q[at];
+  if (at === -1) return home();
+  if (!q) return review();
+  app.innerHTML = bar(q.p) + '<main><div><span class="no">' + (q.n || '·') + '</span><h1>' + q.q + '<small>' + q.en + '</small></h1></div>' + (q.eg ? '<p class="eg">' + q.eg + '</p>' : '') + (q.dc ? '<p class="card">ડિસ્ચાર્જ કાર્ડ જોઈને બોલો.</p>' : '') +
+    '<button class="mic" aria-label="બોલો">' + MIC + '</button><p class="say" role="status">' + (has(q) ? '' : 'માઇક દબાવો અને બોલો') + '</p>' + body(q) + '</main>' +
+    '<div class="foot"><button class="b2" data-a="prev">પાછળ</button><button class="b1" data-a="next">' + (has(q) ? 'બરાબર, આગળ' : 'છોડો, આગળ') + '</button></div>';
+}
+function home() {
+  var again = Object.keys(v).length;
+  app.innerHTML = '<main class="start"><h1>બોલીને જન્મ ફોર્મ ભરો<small>Speak the birth form</small></h1>' +
+    '<svg viewBox="0 0 400 190" role="img" aria-label="બોલો, ફોર્મ ભરાય, WhatsApp થી ઓફિસ જાય"><g fill="none" stroke="#14503c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="62" cy="80" r="40" fill="#14503c"/><path d="M116 60q12 20 0 40M130 50q20 30 0 60"/><rect x="160" y="30" width="78" height="104" rx="5" fill="#fff"/><path d="M172 52h34M172 70h54M172 88h54M172 106h40"/><path d="M252 82h34m-11-10 11 10-11 10"/><rect x="304" y="30" width="64" height="104" rx="10" fill="#e9f1ed"/><path d="M318 62h36M318 78h24"/><path d="m320 104 9 9 20-20" stroke-width="5"/></g><g transform="translate(42 60) scale(1.7)" fill="#fff"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.500 22h7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g><g font-family="Hind Vadodara,sans-serif" font-size="19" font-weight="600" fill="#14503c" text-anchor="middle"><text x="68" y="168">બોલો</text><text x="199" y="168">ફોર્મ ભરાય</text><text x="336" y="168">WhatsApp</text></g></svg>' +
+    '<ol class="steps"><li>બંને આધાર કાર્ડ અને ડિસ્ચાર્જ કાર્ડ સામે રાખો.</li><li>એક એક સવાલનો જવાબ બોલો.</li><li>છેલ્લે WhatsApp થી ઓફિસમાં મોકલો.</li></ol>' +
+    '<p class="card">આધાર નંબર અહીં ન બોલો. ઓફિસ કાર્ડ જોઈને લખશે.</p>' +
+    '<details><summary>અવાજ અને માહિતીનું શું થાય છે?</summary><p>અવાજને અક્ષરમાં ફેરવવાનું કામ ફોનનું બ્રાઉઝર (Google) કરે છે. આ પાનું કંઈ મોકલતું કે કાયમ સાચવતું નથી. ફોર્મ ફક્ત તમે WhatsApp માં Send દબાવો ત્યારે જાય છે.</p></details>' +
+    '<button class="link" data-a="office">ઓફિસ: ભરેલું ફોર્મ છાપો</button></main><div class="foot">' + (again ? '<button class="b2" data-a="new">નવું ફોર્મ</button>' : '') + '<button class="b1" data-a="' + (again ? 'review' : 'begin') + '">' + (again ? 'અધૂરું ફોર્મ ખોલો' : 'શરૂ કરો') + '</button></div>';
+}
+function out() {
+  /* what the office helper and the printed form need */
+  var r = JSON.parse(JSON.stringify(v));
+  if (v.cn === 'n') r.notnamed = true;
+  if (v.sm) r.same = v.sm === 'y';
+  ['a', 'p', 'r'].forEach(function (k) {
+    var w = v[k + 'where']; if (!w || (k === 'p' && v.sm !== 'n') || (k === 'r' && v.res !== 'r')) return;
+    r[k + 'type'] = w === 'Village' ? 'Village' : 'Town';
+    if (w === 'city') { r[k + 'town'] = 'Vadodara'; r[k + 'towng'] = 'વડોદરા'; }
+    var t = TAL.filter(function (x) { return x.v === (w === 'city' ? 'Vadodara' : v[k + 'tal']); })[0];
+    if (t && t.v !== 'other') { r[k + 'sub'] = t.v; r[k + 'subg'] = t.gu; r[k + 'dist'] = 'Vadodara'; r[k + 'distg'] = 'વડોદરા'; r[k + 'state'] = 'Gujarat'; r[k + 'stateg'] = 'ગુજરાત'; }
+  });
+  var on = live().map(function (q) { return q.k; });
+  Q.forEach(function (q) { if (on.indexOf(q.k) < 0 && !/where$|tal$|town$|sub$|dist$|state$/.test(q.k)) { ['', 'g', '1', '2', '3', '1g', '2g', '3g'].forEach(function (x) { if (q.t === 'name' || x === '' || x === 'g') delete r[q.k + x]; }); } });
+  if (v.sm !== 'n') Object.keys(r).forEach(function (k) { if (/^p(town|sub|dist|state|type)g?$/.test(k)) delete r[k]; });
+  return r;
+}
+function review() {
+  var L = live(), miss = L.filter(function (q) { return !has(q) && !q.opt; });
+  app.innerHTML = bar(0) + '<main><h1>આખું ફોર્મ જુઓ<small>Check the whole form</small></h1>' + (miss.length ? '<p class="card">' + miss.length + ' જવાબ બાકી છે. લાલ લાઇન પર ટેપ કરો.</p>' : '') + '<div class="list">' +
+    PG.map(function (t, i) { return '<h2>' + (i + 1) + ' ' + t + '</h2>' + L.filter(function (q) { return q.p === i + 1; }).map(function (q) { var s = shown(q), bad = !has(q) && !q.opt; return '<button data-q="' + Q.indexOf(q) + '" class="' + (bad ? 'no-ans' : '') + '"><span>' + (q.n ? q.n + ' · ' : '') + GU[q.s] + '</span><b>' + (esc(s) || (bad ? 'બાકી' : '-')) + (bad && s ? ' (અધૂરું)' : '') + '</b></button>'; }).join(''); }).join('') + '</div>' +
+    '<label class="chk"><input type="checkbox" id="ok1">બંને ભાષાનાં નામ આધાર કાર્ડ સાથે મેળવ્યાં</label><label class="chk"><input type="checkbox" id="ok2">જન્મની વિગત ડિસ્ચાર્જ કાર્ડ સાથે મેળવી</label><button class="link" data-a="copy">મેસેજ કોપી કરો</button><button class="link" data-a="new">મોકલ્યા પછી: નવું ફોર્મ</button><p class="say" role="status"></p></main>' +
+    '<div class="foot"><a class="b1 off" id="send" target="_blank" rel="noopener" href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent(Core.message(out())) + '">WhatsApp થી મોકલો</a></div>';
+}
+function go(d) {
+  stop(); delete v._t;
+  if (back && d > 0) { back = false; at = Q.length; }
+  else { do { at += d; } while (at >= 0 && at < Q.length && Q[at].when && !Q[at].when(v)); if (at < -1) at = -1; }
+  keep(); paint(); scrollTo(0, 0);
+  if (d > 0 && hands && at < Q.length && !has(Q[at])) $('.mic').click();
+}
+app.addEventListener('click', function (e) {
+  var b = e.target.closest('button,a'); if (!b) return;
+  var q = Q[at], a = b.dataset.a;
+  if (b.classList.contains('mic')) return listen(b, 'gu-IN', function (s) { heard(q, s); });
+  if (b.dataset.v !== undefined) { v[q.k] = b.dataset.v; return go(1); }
+  if (b.dataset.ap) { v.time = v._t.h + ':' + ('0' + v._t.m).slice(-2) + ' ' + b.dataset.ap; return go(1); }
+  if (b.dataset.q !== undefined) { back = true; at = +b.dataset.q; stop(); paint(); return scrollTo(0, 0); }
+  if (b.dataset.p) { back = false; stop(); at = Q.indexOf(live().filter(function (x) { return x.p === +b.dataset.p; })[0]); paint(); return scrollTo(0, 0); }
+  if (a === 'next') { if (!check(q)) return; return go(1); }
+  if (a === 'prev') { back = false; return go(-1); }
+  if (a === 'begin') return go(1);
+  if (a === 'review') { at = Q.length; return paint(); }
+  if (a === 'type') { q.t === 'name' ? v[q.k + '1g'] = ' ' : v[q.k + 'g'] = ' '; stop(); paint(); var f = $('input[data-k]'); f.value = ''; q.t === 'name' ? v[q.k + '1g'] = '' : v[q.k + 'g'] = ''; return f.focus(); }
+  if (a === 'new') { v = {}; at = -1; hands = false; back = false; try { sessionStorage.removeItem('mdv-birth'); } catch (x) {} paint(); return scrollTo(0, 0); }
+  if (a === 'office') { location.hash = 'office'; return; }
+  if (a === 'copy') return navigator.clipboard.writeText(Core.message(out())).then(function () { tell('કોપી થઈ ગયું.'); }, function () { tell('કોપી ન થયું.', 1); });
+});
+/* typed answers go through the same reading as spoken ones */
+function check(q) {
+  if (!q || !v[q.k] || /name|both|opt|ward|plain/.test(q.t)) return true;
+  var s = v[q.k], r = q.t === 'digits' ? Core.digits(s, q.len) : q.t === 'num' ? (+s >= q.lo && +s <= q.hi ? s : '') : q.t === 'date' ? Core.date(s) : q.t === 'weight' ? Core.weight(s) : (Core.time(s) || {}).t || '';
+  if (r && q.t === 'date' && Core.parseDmy(r) > new Date()) r = '';
+  if (q.k === 'mmo' || q.k === 'fmo') r = /^[6-9]/.test(r) ? r : '';
+  if (r) { v[q.k] = r; return true; }
+  tell({ digits: 'પૂરા ' + q.len + ' સાચા આંકડા જોઈએ.', num: 'આ આંકડો બરાબર નથી.', date: 'તારીખ બરાબર નથી.', time: 'સમય આમ લખો: 9:35 AM', weight: 'વજન આમ લખો: 2.850' }[q.t], 1); return false;
+}
+app.addEventListener('input', function (e) { var k = e.target.dataset.k; if (!k) return; v[k] = /[a-z]/.test(e.target.value) && !/g$/.test(k) && Q[at].t !== 'ward' ? e.target.value.toUpperCase() : e.target.value; if (!v[k].trim()) delete v[k]; keep(); var n = $('[data-a=next]'); if (n) n.textContent = has(Q[at]) ? 'બરાબર, આગળ' : 'છોડો, આગળ'; });
+app.addEventListener('change', function (e) { if (/^ok[12]$/.test(e.target.id)) $('#send').classList.toggle('off', !($('#ok1').checked && $('#ok2').checked)); });
+app.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset.k) { e.preventDefault(); $('[data-a=next]').click(); } });
+
+/* ---------- office: print the filled paper ---------- */
+var paper = document.getElementById('paper'), G = function (i) { return document.getElementById(i); };
+function draw(d) {
+  paper.innerHTML = ''; paper.hidden = false;
+  var S = [1, 2, 3, 4].map(function (i) { var s = document.createElement('section'); s.className = 'pp pp' + i; s.appendChild(G('p' + i).content.cloneNode(true)); paper.appendChild(s); return s; });
+  function put(e, t) { if (!e || !t) return; var x = document.createElement('span'); x.className = 'fill'; x.textContent = t; e.appendChild(x); e.classList.add('has'); var z = Math.min(19, e.clientHeight * 0.68); x.style.fontSize = z + 'px'; while (z > 9 && x.scrollWidth > e.clientWidth + 1) { z -= 0.5; x.style.fontSize = z + 'px'; } }
+  function A(s, c) { return Array.prototype.slice.call(s.querySelectorAll(c)); }
+  function boxes(p, t) { A(p, 'span').forEach(function (b, i) { if (t && t[i]) { b.textContent = t[i]; b.classList.add('bx'); } }); }
+  function tk(b, on) { if (b && on) b.classList.add('tk'); }
+  function two(k) { return [d[k], d[k + 'g']].filter(Boolean).join(' · '); }
+  var w = A(S[0], '.w'), p = A(S[0], '.p');
+  [['f', 0], ['m', 7], ['c', 14]].forEach(function (x) { [1, 2, 3].forEach(function (i) { put(w[x[1] + i - 1], d[x[0] + i]); put(w[x[1] + i + 2], d[x[0] + i + 'g']); }); });
+  put(w[6], d.fem); put(w[13], d.mem); boxes(p[1], d.fmo); boxes(p[3], d.mmo); tk(A(S[0], '.b')[0], d.notnamed);
+  w = A(S[1], '.w'); p = A(S[1], '.p'); var b = A(S[1], '.b');
+  [['a', 0, 0, 0], ['p', 10, 3, 1]].forEach(function (x) {
+    var k = x[0], i = x[1];
+    put(w[i], d[k + 'bldg']); put(w[i + 1], d[k + 'loc']); put(w[i + 2], d[k + 'bldgg']); put(w[i + 3], d[k + 'locg']); put(w[i + 4], d[k + 'house']); put(w[i + 5], two(k + 'town')); put(w[i + 6], two(k + 'sub')); put(w[i + 7], two(k + 'dist')); put(w[i + 8], two(k + 'state')); put(w[i + 9], d[k + 'ward']);
+    tk(b[x[2]], d[k + 'type'] === 'Town'); tk(b[x[2] + 1], d[k + 'type'] === 'Village'); boxes(p[x[3]], d[k + 'pin']);
+  });
+  tk(b[2], d.same); ['a', 'p', 'r'].forEach(function (k, i) { tk(b[5 + i], d.res === k); });
+  if (d.res === 'r') ['town', 'sub', 'dist', 'state'].forEach(function (k, i) { put(w[20 + i], two('r' + k)); });
+  var T = ['ITI', 'Diploma, certificate', 'Graduate', 'PG diploma', 'Post graduate', 'M.Phil', 'Ph.D. or above', 'Literate, no school', 'Not literate'];
+  function mat(list, off, k) { b = A(S[2], '.b'); ['f', 'm'].forEach(function (x, j) { var i = list.indexOf(d[x + k]); if (i >= 0) tk(b[off + i * 2 + j], true); }); }
+  mat(T, 0, 'ed'); mat(REL.map(function (x) { return x.v; }), 18, 're'); mat(['Private job', 'Government job', 'Own business', 'Employer, has paid staff', 'Farmer', 'Farm labourer', 'Daily wages', 'Domestic helper', 'Housewife, no job'], 32, 'oc');
+  var cl = A(S[2], '.m')[1].children; ['fed', 'med'].forEach(function (k, j) { if (/^\d+$/.test(d[k] || '')) { cl[j + 1].textContent = d[k]; cl[j + 1].classList.add('bx'); } });
+  p = A(S[2], '.p'); [d.agemar, d.agenow, d.kids].forEach(function (x, i) { boxes(p[i], x ? ('0' + x).slice(-2) : ''); });
+  p = A(S[3], '.p'); b = A(S[3], '.b'); w = A(S[3], '.w');
+  boxes(p[0], (d.dob || '').replace(/\D/g, '')); var t = (d.time || '').match(/^(\d+):(\d\d) (AM|PM)$/); if (t) { boxes(p[1], ('0' + t[1]).slice(-2) + t[2]); tk(b[t[3] === 'AM' ? 0 : 1], true); }
+  boxes(p[2], (d.wt || '').replace('.', '')); boxes(p[3], d.wk); put(w[0], d.indoor);
+  tk(b[{ Male: 2, Female: 3, Transgender: 4 }[d.sex]], d.sex); tk(b[{ Normal: 5, Caesarean: 6, 'Forceps / Vacuum': 7 }[d.del]], d.del);
+  var D = Core.parseDmy(d.dob); if (D) put(S[3].querySelector('[style*="width: 200px"]'), Core.dmy(new Date(D.getFullYear(), D.getMonth(), D.getDate() + 21)));
+  [1, 2, 3].forEach(function (i) { put(S[i].querySelector('header span[style*="border-bottom"]'), [d.m1, d.m2, d.m3].filter(Boolean).join(' ')); });
+}
+G('show').onclick = function () { var d = Core.read(G('msg').value); G('omsg').textContent = d ? '' : 'આ બોલીને ભરેલા ફોર્મનો મેસેજ નથી. આખો મેસેજ પેસ્ટ કરો.'; G('print').hidden = !d; if (d) document.fonts.ready.then(function () { draw(d); }); else paper.hidden = true; };
+G('print').onclick = function () { print(); };
+G('wipe').onclick = function () { G('msg').value = ''; paper.innerHTML = ''; paper.hidden = true; G('print').hidden = true; G('omsg').textContent = ''; };
+function route() { var f = location.hash === '#office'; G('office').hidden = !f; app.hidden = f; if (!f) paper.hidden = true; stop(); }
+addEventListener('hashchange', route); addEventListener('pagehide', stop);
+try { var s0 = JSON.parse(sessionStorage.getItem('mdv-birth') || 'null'); if (s0) v = s0.v || {}; } catch (e) {}
+route(); paint();
+})();
+</script>
+</body>
+</html>

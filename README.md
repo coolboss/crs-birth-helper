@@ -15,7 +15,7 @@ Not connected with the Registrar General of India. The hospital stays responsibl
 
 ## Speaking form
 
-`index.html` is a phone page for hospital staff. They answer one question at a time by speaking Gujarati. It writes the answers in English and Gujarati and makes a WhatsApp message for the hospital. Open it with `#office` at the end of the address to paste that message and print the filled 4-page form.
+[coolboss.github.io/birth-form](https://coolboss.github.io/birth-form/) is a phone page for hospital staff. They answer one question at a time by speaking Gujarati. It writes the answers in English and Gujarati and makes a WhatsApp message for the hospital. Open it as [birth-form/#office](https://coolboss.github.io/birth-form/#office) to paste that message and print the filled 4-page form.
 
 - Needs Chrome on Android for the microphone. The browser (Google) turns the voice into text.
 - The page has no server and sends nothing itself. A draft stays in that browser tab until the tab is closed or "New form" is pressed.

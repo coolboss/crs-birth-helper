@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Madhuvan CRS Birth Helper
 // @namespace    madhuvan.crs.birth
-// @version      1.1.2
-// @description  Type once from the printed form and check sheet; it fills the CRS "Report Birth" form. It never saves, submits or logs in.
+// @version      1.2.0
+// @description  Type once from the 4-page birth registration form, page by page; it fills the CRS "Report Birth" form. It never saves, submits or logs in.
 // @match        https://dc.crsorgi.gov.in/crs/*
 // @homepageURL  https://github.com/coolboss/crs-birth-helper
 // @updateURL    https://raw.githubusercontent.com/coolboss/crs-birth-helper/main/madhuvan-crs-birth-helper.user.js
@@ -23,7 +23,11 @@
   var EDU = ['Pre-Primary', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 12', 'ITI', 'Diploma/Certificate', 'Bachelor/Undergraduate', 'PG Diploma', 'Master/Post Graduate', 'M.Phil', 'Doctorate & above', 'Literate without formal education', 'Illiterate', 'Not Known'];
   var OCC = ['Non worker', 'PrivateEmployee (Other than Domestic Helper)', 'Government Employee', 'Single/Family Worker/Self Employed', 'Employer', 'Cultivator', 'Agriculture Labourer', 'Daily wages Earner(Other than Agriculture Labourer)', 'Domestic Helper', 'Not Known'];
   var REL = ['Hindu', 'Muslim', 'Christian', 'Sikh', 'Budhist', 'Jain', 'Other', 'not known'];
-  var SEX = ['Female', 'Male', 'Transgender Person'];
+  /* [wording on the paper form, value on the portal], in the paper's order */
+  var P_EDU = [['1', 'Class 1'], ['2', 'Class 2'], ['3', 'Class 3'], ['4', 'Class 4'], ['5', 'Class 5'], ['6', 'Class 6'], ['7', 'Class 7'], ['8', 'Class 8'], ['9', 'Class 9'], ['10', 'Class 10'], ['11 (portal has no 11, so 10)', 'Class 10'], ['12', 'Class 12'], ['ITI', 'ITI'], ['Diploma, certificate', 'Diploma/Certificate'], ['Graduate', 'Bachelor/Undergraduate'], ['PG diploma', 'PG Diploma'], ['Post graduate', 'Master/Post Graduate'], ['M.Phil', 'M.Phil'], ['Ph.D. or above', 'Doctorate & above'], ['Literate, no school', 'Literate without formal education'], ['Not literate', 'Illiterate'], ['Pre-primary', 'Pre-Primary'], ['Unknown', 'Not Known']];
+  var P_REL = [['Hindu', 'Hindu'], ['Muslim', 'Muslim'], ['Christian', 'Christian'], ['Sikh', 'Sikh'], ['Buddhist', 'Budhist'], ['Jain', 'Jain'], ['Other', 'Other'], ['Unknown', 'not known']];
+  var P_OCC = [['Private job', 'PrivateEmployee (Other than Domestic Helper)'], ['Government job', 'Government Employee'], ['Own business', 'Single/Family Worker/Self Employed'], ['Employer, has paid staff', 'Employer'], ['Farmer', 'Cultivator'], ['Farm labourer', 'Agriculture Labourer'], ['Daily wages', 'Daily wages Earner(Other than Agriculture Labourer)'], ['Domestic helper', 'Domestic Helper'], ['Housewife, no job', 'Non worker'], ['Unknown', 'Not Known']];
+  var SEX = ['Male', 'Female', 'Transgender Person'];
   var DEL = ['Normal', 'Caesarean', 'Forceps/Vacuum'];
   var DIST = 'Ahmedabad,Amreli,Anand,Arvalli,Banas Kantha,Bharuch,Bhavnagar,Botad,Chhotaudepur,Dahod,Dangs,Devbhumi Dwarka,Gandhinagar,Gir Somnath,Jamnagar,Junagadh,Kachchh,Kheda,Mahesana,Mahisagar,Morbi,Narmada,Navsari,Panch Mahals,Patan,Porbandar,Rajkot,Sabar kantha,Surat,Surendranagar,Tapi,Vadodara,Valsad,Vav-Tharad'.split(',');
   var WARD = 'Adarshnagar,Akota,Atladara,Atladara UCHC,Bapod,Bhayli,Bill,Chhani,Chhani UCHC,Danteshwar,Diwalipura,Ektanagar,Fateganj,Fatepura,Gajarawadi,Gokulnagar,Gorwa,Gotri,Harni,Kapurai,Khodiyarnagar,Kishanwadi,Kishanwadi UCHC,Makarpura,Maneja,Manjalpur,Manjalpur UCHC,Mujmahuda,Navapura,Navayard,Navi Dharti,Panigate,Ramdevnagar,Sama,Sawad,Shiyabag,Subhanpura,Sudamapuri,Tandalja,Tarsali,Undera,Vadsar,Warsiya,Yamunamil'.split(',');
@@ -188,6 +192,11 @@
     return o;
   }
 
+  function lastDate(t) { return new Date(t.getFullYear(), t.getMonth(), t.getDate() + 21); }
+  function guOk(s) { return /^[\u0A80-\u0AFF\u200C\u200D0-9 .,\-\/()]+$/.test(s); }
+  /* the portal's building box takes 20 letters; a longer society name goes in front of the locality */
+  function building(b, l) { b = (b || '').trim(); l = (l || '').trim(); return b.length > 20 ? ['', b + (l ? ', ' + l : '')] : [b, l]; }
+
   /* returns list of {f: field key, t: text, hard: must be fixed} */
   function check(v, today) {
     var out = [];
@@ -213,11 +222,15 @@
     if (tm === null) add('time', 'Time is not clear. Write like 10:35 PM or 22:35', true);
     else if (v.time && timeNeedsAmPm(v.time)) add('time', 'Time: write AM or PM', true);
     if (!v.sex) add('sex', 'Choose the sex', true);
+    if (!v.notdup) add('notdup', 'First make sure this birth is not already registered, then tick it', true);
     if (!v.notnamed && !(v.c1 || '').trim()) add('c1', 'Write the baby\'s name or tick "Not decided"', true);
     if (!v.notnamed) names('c', 'Baby');
     if (!(v.m1 || '').trim()) add('m1', 'Mother\'s first name is missing', true);
     else if (!(v.m3 || '').trim()) add('m3', 'Mother\'s surname is missing. The portal needs it', true);
     names('m', 'Mother'); names('f', 'Father');
+    [['m1g', 'Mother'], ['m2g', 'Mother'], ['m3g', 'Mother'], ['f1g', 'Father'], ['f2g', 'Father'], ['f3g', 'Father'], ['c1g', 'Baby'], ['c2g', 'Baby'], ['c3g', 'Baby'], ['abldgg', 'Address'], ['alocg', 'Address'], ['pbldgg', 'Permanent address'], ['plocg', 'Permanent address']].forEach(function (x) {
+      if (v[x[0]] && !guOk(v[x[0]])) add(x[0], x[1] + ': only Gujarati letters in this box', true);
+    });
     if (!(v.f1 || '').trim()) add('f1', 'Father\'s name is blank. Leave it blank only if the mother has not given it');
     else if (!(v.f3 || '').trim()) add('f3', 'Father\'s surname is blank. Please check');
     [['maa', 'Mother\'s Aadhaar'], ['faa', 'Father\'s Aadhaar']].forEach(function (x) {
@@ -238,12 +251,15 @@
     if (!v.same) sets.push(['p', 'Permanent address']);
     sets.forEach(function (x) {
       if (!v[x[0] + 'state'] || !v[x[0] + 'dist'] || !v[x[0] + 'town']) add(x[0] + 'town', x[1] + ': state, district and town are needed', true);
-      if (!v[x[0] + 'house'] && !v[x[0] + 'loc']) add(x[0] + 'house', x[1] + ': house and locality are blank');
+      if (!v[x[0] + 'house'] && !v[x[0] + 'loc'] && !v[x[0] + 'bldg']) add(x[0] + 'house', x[1] + ': house, building and locality are blank');
+      if (building(v[x[0] + 'bldg'], v[x[0] + 'loc'])[1].length > 100) add(x[0] + 'loc', x[1] + ': building and locality together are too long. Shorten them', true);
+      if (v[x[0] + 'type'] === 'Village' && /^(vadodara|baroda)$/i.test(v[x[0] + 'town'] || '')) add(x[0] + 'town', x[1] + ': village is ticked but the name says Vadodara', true);
       if (/^(vadodara|baroda)( city)?$/i.test(v[x[0] + 'town'] || '') && v[x[0] + 'type'] !== 'Village' && !v[x[0] + 'ward']) add(x[0] + 'ward', x[1] + ': VMC ward is blank');
       if (!v[x[0] + 'pin']) add(x[0] + 'pin', x[1] + ': PIN code is blank');
       else if (!/^[1-9]\d{5}$/.test(v[x[0] + 'pin'])) add(x[0] + 'pin', x[1] + ': PIN code must be 6 digits', true);
     });
-    if (!v.ressame && (!v.rstate || !v.rdist || !v.rtown)) add('rtown', 'Mother\'s usual residence is incomplete', true);
+    if (!v.res) add('res', 'Choose where the mother usually lives', true);
+    else if (v.res === 'r' && (!v.rstate || !v.rdist || !v.rtown)) add('rtown', 'Mother\'s usual residence is incomplete', true);
     [['mre', 'Mother\'s religion'], ['med', 'Mother\'s education'], ['moc', 'Mother\'s occupation'], ['del', 'Method of delivery']].forEach(function (x) { if (!v[x[0]]) add(x[0], x[1] + ' is needed', true); });
     var now = +v.agenow, mar = +v.agemar;
     if (!/^\d{2}$/.test(v.agenow || '')) add('agenow', 'Mother\'s age now is needed', true);
@@ -260,7 +276,7 @@
     return out;
   }
 
-  var PURE = { parseDate: parseDate, dmy: dmy, parseTime: parseTime, timeNeedsAmPm: timeNeedsAmPm, aadhaarOk: aadhaarOk, weightKg: weightKg, mapEdu: mapEdu, mapOcc: mapOcc, mapRel: mapRel, splitName: splitName, splitAddress: splitAddress, parseMessage: parseMessage, check: check, norm: norm };
+  var PURE = { parseDate: parseDate, dmy: dmy, parseTime: parseTime, timeNeedsAmPm: timeNeedsAmPm, aadhaarOk: aadhaarOk, lastDate: lastDate, building: building, guOk: guOk, weightKg: weightKg, mapEdu: mapEdu, mapOcc: mapOcc, mapRel: mapRel, splitName: splitName, splitAddress: splitAddress, parseMessage: parseMessage, check: check, norm: norm };
   if (window.__mdvCrsTest) { window.__mdvCrsTest(PURE); }
 
   /* ---------- portal side ---------- */
@@ -422,10 +438,10 @@
     async function address(pre, k, label) {
       (await fillPlace(pre, place(k))).forEach(function (x) { hand.push(label + ': ' + x); });
       await text(pre + 'pin', v[k + 'pin'], label + ': PIN');
-      await text(pre + 'buildingno', (v[k + 'bldg'] || '').trim(), label + ': building (20 letters at most)', true);
+      var bl = building(v[k + 'bldg'], v[k + 'loc']);
+      await text(pre + 'buildingno', bl[0], label + ': building', true);
       await text(pre + 'houseno', (v[k + 'house'] || '').trim(), label + ': house no.', true);
-      await text(pre + 'streetname', (v[k + 'street'] || '').trim(), label + ': street', true);
-      await text(pre + 'locality', (v[k + 'loc'] || '').trim(), label + ': locality', true);
+      await text(pre + 'locality', bl[1], label + ': locality', true);
     }
     await address('CAPP', 'a', 'Address');
     var r = document.querySelector('mat-radio-group[formcontrolname="PAPPsameascurent"] input[value="' + (v.same ? '1' : '0') + '"]');
@@ -434,7 +450,7 @@
     if (!v.same) { say('Permanent address'); await address('PAPP', 'p', 'Permanent address'); }
 
     say('Family and delivery');
-    (await fillPlace('RMP', place(v.ressame ? 'a' : 'r'), true)).forEach(function (x) { hand.push('Mother\'s residence: ' + x); });
+    (await fillPlace('RMP', place(v.res === 'p' && v.same ? 'a' : v.res), true)).forEach(function (x) { hand.push('Mother\'s residence: ' + x); });
     var sel = [['FMPfathersreligion', v.fre, 'Father\'s religion'], ['FMPfatherseducation', v.fed, 'Father\'s education'], ['FMPfathersoccupation', v.foc, 'Father\'s occupation'], ['FMPmotherreligion', v.mre, 'Mother\'s religion'], ['FMPmotherseducation', v.med, 'Mother\'s education'], ['FMPmotheroccupation', v.moc, 'Mother\'s occupation'], ['RMPtypeattentiondelivery', 'Institutional - Private or Non-Government', 'Type of attention'], ['RMPtypedelivery', v.del, 'Method of delivery']];
     for (i = 0; i < sel.length; i++) if (sel[i][1]) mark(await pick(sel[i][0], sel[i][1], 6), sel[i][2]);
     await text('RMPmothermarriageage', v.agemar, 'Age at marriage');
@@ -445,13 +461,32 @@
 
     say('Gujarati names');
     await wait(2500);
+    /* what the parents wrote replaces what the portal guessed */
+    async function guj(n, val, name) { if (val) mark(await setText(n, val), name + ' in Gujarati'); }
+    var gn = [['MIS', 'm', 'Mother'], ['FIS', 'f', 'Father']];
+    if (!v.notnamed) gn.push(['BDS', 'c', 'Baby']);
+    for (i = 0; i < gn.length; i++) {
+      await guj(gn[i][0] + 'firstname', v[gn[i][1] + '1g'], gn[i][2] + ' first name');
+      await guj(gn[i][0] + 'middlename', v[gn[i][1] + '2g'], gn[i][2] + ' middle name');
+      await guj(gn[i][0] + 'lastname', v[gn[i][1] + '3g'], gn[i][2] + ' surname');
+    }
+    var ga = [['CAPS', 'a', 'Address']];
+    if (!v.same) ga.push(['PAPS', 'p', 'Permanent address']);
+    for (i = 0; i < ga.length; i++) {
+      var k = ga[i][1], moved = building(v[k + 'bldg'], v[k + 'loc'])[0] !== (v[k + 'bldg'] || '').trim();
+      if (!moved) await guj(ga[i][0] + 'buildingno', v[k + 'bldgg'], ga[i][2] + ': building');
+      await guj(ga[i][0] + 'locality', (moved ? [v[k + 'bldgg'], v[k + 'locg']].filter(Boolean).join(', ') : v[k + 'locg']), ga[i][2] + ': locality');
+    }
+    function shown(pre, a) { return a.map(function (x) { var e = el(pre + x); return e ? e.value.trim() : ''; }).filter(Boolean).join(' '); }
+    var NM = ['firstname', 'middlename', 'lastname'], AD = ['houseno', 'buildingno', 'locality'];
+    var read = [['Father', shown('FIS', NM)], ['Mother', shown('MIS', NM)], ['Baby', shown('BDS', NM)], ['Address', shown('CAPS', AD)], ['Permanent', shown('PAPS', AD)]].filter(function (x) { return x[1]; });
     var gu = ['BDS', 'FIS', 'MIS', 'CAPS', 'PAPS'].some(function (g) {
       return Array.prototype.some.call(document.querySelectorAll('input[formcontrolname^="' + g + '"]'), function (s) {
         var en = el(s.getAttribute('formcontrolname').replace(/^(..)(.?)S/, '$1$2P'));
         return en && en.value && !s.value;
       });
     });
-    return { done: done, hand: hand, gujarati: gu };
+    return { done: done, hand: hand, gujarati: gu, read: read };
   }
 
   /* ---------- panel ---------- */
@@ -463,7 +498,7 @@
     '.tabs{display:flex;background:#e8f0ec}.tabs button{flex:1;border:0;background:none;padding:10px 2px 8px;font-size:13px;color:#14503c;cursor:pointer;border-bottom:3px solid transparent}' +
     '.tabs button.on{font-weight:700;border-color:#14503c;background:#fff}.tabs button.bad::after{content:" \\25CF";color:#c62828}' +
     '.body{flex:1;overflow:auto;padding:14px 16px 24px}.pg{display:none}.pg.on{display:block}' +
-    'h4{margin:18px 0 8px;font-size:14px;color:#14503c}h4:first-child{margin-top:0}' +
+    'h4{margin:18px 0 8px;font-size:14.5px;color:#14503c}h4 i{display:inline-block;font-style:normal;background:#14503c;color:#fff;border-radius:12px;min-width:24px;padding:2px 8px;text-align:center;font-size:12.5px;margin-right:8px}.low{align-items:end}.last{margin:0;font-weight:600;color:#14503c}[data-gu]{display:none}.gu [data-gu]{display:grid}table{border-collapse:collapse;margin:0 0 8px;font-size:15px}td{padding:2px 10px 2px 0;vertical-align:top}h4:first-child{margin-top:0}' +
     '.row{display:grid;gap:8px;margin-bottom:8px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}' +
     'label{display:block;font-size:12.5px;color:#444}input,select,textarea{width:100%;font-size:15px;padding:8px;border:1.4px solid #9aa8a1;border-radius:5px;background:#fff;color:#111;margin-top:3px}' +
     'input:focus,select:focus,textarea:focus{outline:2px solid #14503c;outline-offset:0}.up{text-transform:uppercase}.err{border-color:#c62828;background:#fff1f0}.warn{border-color:#b26a00;background:#fff8ea}' +
@@ -471,35 +506,43 @@
     'details{margin-top:18px;border-top:1px solid #ccd6d1;padding-top:10px}summary{cursor:pointer;color:#14503c;font-weight:600}.box{color-scheme:light}textarea{height:92px;font-size:13px}.was{font-size:12px;color:#8a4b00}' +
     '.foot{border-top:1px solid #ccd6d1;padding:12px 16px;background:#f6f9f7}.go{width:100%;border:0;border-radius:6px;background:#14503c;color:#fff;font-size:16px;font-weight:600;padding:12px;cursor:pointer}.go:disabled{background:#8aa398}' +
     '.sec{background:#fff;color:#14503c;border:1.4px solid #14503c;border-radius:6px;padding:9px 12px;font-size:14px;font-weight:600;cursor:pointer}' +
-    '.msg{max-height:210px;overflow:auto;margin-bottom:10px;font-size:14px;line-height:1.45}.msg p{margin:0 0 6px}.msg ul{margin:0 0 8px;padding-left:20px}.msg li{cursor:pointer}.r{color:#b71c1c}.o{color:#8a4b00}.k{color:#14503c;font-weight:600}' +
+    '.msg{max-height:44vh;overflow:auto;margin-bottom:10px;font-size:14px;line-height:1.45}.msg p{margin:0 0 6px}.msg ul{margin:0 0 8px;padding-left:20px}.msg li{cursor:pointer}.r{color:#b71c1c}.o{color:#8a4b00}.k{color:#14503c;font-weight:600}' +
     'button:focus-visible{outline:3px solid #f0a020;outline-offset:1px}';
 
-  function opts(a, first) { return '<option value="">' + (first || 'Choose') + '</option>' + a.map(function (x) { return '<option>' + x.replace(/&/g, '&amp;') + '</option>'; }).join(''); }
+  function pn(n, t) { return '<h4><i>' + n + '</i>' + t + '</h4>'; }
+  function opts(a, first) { return '<option value="">' + (first || 'Choose') + '</option>' + a.map(function (x) { var p = x.pop ? x : [x, x]; return '<option value="' + p[1].replace(/&/g, '&amp;') + '">' + p[0].replace(/&/g, '&amp;') + '</option>'; }).join(''); }
   function inp(k, l, more, cls) { return '<label>' + l + '<input data-k="' + k + '" autocomplete="off" class="' + (cls || '') + '" ' + (more || '') + '></label>'; }
   function sl(k, l, a, first) { return '<label>' + l + '<select data-k="' + k + '">' + opts(a, first) + '</select><span class="was" data-was="' + k + '"></span></label>'; }
-  function person(k, t) {
-    return '<h4>' + t + '</h4><div class="row c3">' + inp(k + '1', 'First', '', 'up') + inp(k + '2', 'Middle', '', 'up') + inp(k + '3', 'Surname', '', 'up') + '</div>' +
-      '<div class="row c2">' + inp(k + 'aa', 'Aadhaar', 'inputmode="numeric" maxlength="14"') + inp(k + 'mo', 'Mobile', 'inputmode="numeric" maxlength="10"') + '</div><div class="row">' + inp(k + 'em', 'E-mail, if any', 'maxlength="70"') + '</div>';
+  function names3(k) {
+    return '<div class="row c3">' + inp(k + '1', 'First', '', 'up') + inp(k + '2', 'Middle', '', 'up') + inp(k + '3', 'Surname', '', 'up') + '</div>' +
+      '<div class="row c3" data-gu>' + inp(k + '1g', 'નામ', 'lang="gu"') + inp(k + '2g', 'વચ્ચેનું નામ', 'lang="gu"') + inp(k + '3g', 'અટક', 'lang="gu"') + '</div>';
+  }
+  function person(k) {
+    return names3(k) + '<div class="row c2">' + inp(k + 'aa', 'Aadhaar', 'inputmode="numeric" maxlength="14"') + inp(k + 'mo', 'Mobile', 'inputmode="numeric" maxlength="10"') + '</div><div class="row">' + inp(k + 'em', 'E-mail', 'maxlength="70"') + '</div>';
   }
   function placeHtml(k, full) {
-    return '<div class="row c2">' + inp(k + 'state', 'State') + inp(k + 'dist', 'District', 'list="d-dist"') + '</div><div class="row c2">' + inp(k + 'sub', 'Taluka', 'list="d-sub"') +
-      '<label>Town or village<select data-k="' + k + 'type"><option>Town</option><option>Village</option></select></label></div>' +
-      '<div class="row c2">' + inp(k + 'town', 'Town / village name') + inp(k + 'ward', 'Ward, like Gotri', 'list="d-ward"') + '</div>' +
-      (full ? '<div class="row c2">' + inp(k + 'house', 'House no.', 'maxlength="50"') + inp(k + 'bldg', 'Building', 'maxlength="20"') + '</div><div class="row">' + inp(k + 'street', 'Street', 'maxlength="100"') + inp(k + 'loc', 'Locality', 'maxlength="100"') + '</div><div class="row c2">' + inp(k + 'pin', 'PIN code', 'inputmode="numeric" maxlength="6"') + '</div>' : '');
+    return (full ? '<div class="row c2">' + inp(k + 'bldg', 'Building, society', 'maxlength="100"') + inp(k + 'loc', 'Locality, road', 'maxlength="100"') + '</div><div class="row c2" data-gu>' + inp(k + 'bldgg', 'મકાન, સોસાયટી', 'lang="gu"') + inp(k + 'locg', 'વિસ્તાર, રોડ', 'lang="gu"') + '</div>' : '') +
+      '<div class="row ' + (full ? 'c3' : 'c2') + '">' + (full ? inp(k + 'house', 'House no.', 'maxlength="50"') : '') + '<label>Town or village<select data-k="' + k + 'type"><option>Town</option><option>Village</option></select></label>' + inp(k + 'town', 'Its name') + '</div>' +
+      '<div class="row c3">' + inp(k + 'sub', 'Taluka', 'list="d-sub"') + inp(k + 'dist', 'District', 'list="d-dist"') + inp(k + 'state', 'State') + '</div>' +
+      '<div class="row c2">' + (full ? inp(k + 'pin', 'PIN', 'inputmode="numeric" maxlength="6"') : '') + inp(k + 'ward', 'Ward (Vadodara city only)', 'list="d-ward"') + '</div>';
   }
-
-  function family(k) { return '<div class="row">' + sl(k + 're', 'Religion', REL) + sl(k + 'ed', 'Education', EDU) + sl(k + 'oc', 'Occupation', OCC) + '</div>'; }
+  function pair(k, a) { return '<div class="row c2">' + sl('f' + k, 'Father', a) + sl('m' + k, 'Mother', a) + '</div>'; }
   function dl(id, a) { return '<datalist id="' + id + '">' + a.map(function (x) { return '<option value="' + x + '">'; }).join('') + '</datalist>'; }
   var HTML = '<button class="open" type="button">Birth helper</button><div class="box" hidden role="dialog" aria-label="Birth helper">' +
     '<div class="top"><b>Birth helper</b><button type="button" data-a="hide" aria-label="Hide">&#8722;</button></div>' +
-    '<div class="tabs"><button type="button" data-t="0" class="on">1 Mother</button><button type="button" data-t="1">2 Father</button><button type="button" data-t="2">3 Address</button><button type="button" data-t="3">4 Birth</button></div>' +
+    '<div class="tabs"><button type="button" data-t="0" class="on">1 Names</button><button type="button" data-t="1">2 Address</button><button type="button" data-t="2">3 Family</button><button type="button" data-t="3">4 Hospital</button></div>' +
     '<div class="body">' + dl('d-dist', DIST) + dl('d-ward', WARD) + dl('d-sub', SUBS) +
-    '<div class="pg on">' + person('m', 'Mother, from the printed form') + family('m') + '<div class="row c2">' + inp('agemar', 'Age at first marriage', 'maxlength="2" inputmode="numeric"') + inp('agenow', 'Age now', 'maxlength="2" inputmode="numeric"') + '</div>' +
+    '<div class="pg on"><label class="tick"><input type="checkbox" data-x="gu">I will type the Gujarati lines too</label>' + pn(4, 'Father') + person('f') + pn(5, 'Mother') + person('m') +
+    pn(3, 'Child\'s name') + '<label class="tick"><input type="checkbox" data-k="notnamed">Not decided yet</label>' + names3('c') +
     '<details><summary>Parents sent it on WhatsApp?</summary><p>Paste the whole message here.</p><textarea data-x="paste" aria-label="WhatsApp message"></textarea><p><button type="button" class="sec" data-a="read">Read message</button></p><p class="x-read r" role="status"></p></details></div>' +
-    '<div class="pg">' + person('f', 'Father, from the printed form') + family('f') + '</div>' +
-    '<div class="pg"><h4>Address at the time of birth</h4>' + placeHtml('a', true) + '<h4>Permanent address</h4><label class="tick"><input type="checkbox" data-k="same" checked>Same as above</label><div data-show="same" hidden>' + placeHtml('p', true) + '</div><h4>Where the mother usually lives</h4><label class="tick"><input type="checkbox" data-k="ressame" checked>Same as address at birth</label><div data-show="ressame" hidden>' + placeHtml('r') + '</div></div>' +
-    '<div class="pg"><h4>Birth, from the check sheet</h4><div class="row c2">' + inp('dob', 'Birth date (day month year)', 'placeholder="22122026"') + inp('time', 'Time', 'placeholder="10:35 PM"') + '</div><div class="row c2">' + sl('sex', 'Sex', SEX) + sl('del', 'Delivery', DEL) + '</div><div class="row c3">' + inp('wt', 'Weight, kg', 'placeholder="2.850" inputmode="decimal"') + inp('wk', 'Weeks', 'maxlength="2" inputmode="numeric"') + inp('kids', 'Born alive*', 'maxlength="2" inputmode="numeric"') + '</div><p class="was" style="margin:0 0 6px">* All children born alive to the mother. Count this baby too.</p>' +
-    '<h4>Baby\'s name</h4><label class="tick"><input type="checkbox" data-k="notnamed">Not decided yet</label><div class="row c3">' + inp('c1', 'First', '', 'up') + inp('c2', 'Middle', '', 'up') + inp('c3', 'Surname', '', 'up') + '</div></div>' +
+    '<div class="pg">' + pn(6, 'Address when the child is born') + placeHtml('a', true) + pn(7, 'Permanent address') + '<label class="tick"><input type="checkbox" data-k="same">Same as 6</label><div data-show="same">' + placeHtml('p', true) + '</div>' +
+    pn(10, 'Where does the mother usually live?') + '<div class="row"><label>Tick on the paper<select data-k="res"><option value="">Choose</option><option value="a">Address 6</option><option value="p">Address 7</option><option value="r">Elsewhere</option></select></label></div><div data-show="res" hidden>' + placeHtml('r') + '</div></div>' +
+    '<div class="pg">' + pn('12, 13', 'Education') + pair('ed', P_EDU) + pn(11, 'Religion') + pair('re', P_REL) + pn('14, 15', 'Occupation') + pair('oc', P_OCC) +
+    pn('16, 17, 18', 'Mother') + '<div class="row c3 low">' + inp('agemar', 'Age at first marriage', 'maxlength="2" inputmode="numeric"') + inp('agenow', 'Age at this birth', 'maxlength="2" inputmode="numeric"') + inp('kids', 'Children born alive, with this child', 'maxlength="2" inputmode="numeric"') + '</div></div>' +
+    '<div class="pg">' + pn(1, 'Birth date and time') + '<div class="row c2">' + inp('dob', 'Date (day month year)', 'placeholder="22122026"') + inp('time', 'Time', 'placeholder="10:35 PM"') + '</div><p class="last" role="status"></p>' +
+    pn('21, 22', 'Weight and weeks') + '<div class="row c2">' + inp('wt', 'Weight, kg', 'placeholder="2.850" inputmode="decimal"') + inp('wk', 'Weeks', 'maxlength="2" inputmode="numeric"') + '</div>' +
+    pn('2, 20', 'Sex and delivery') + '<div class="row c2">' + sl('sex', 'Sex', SEX) + sl('del', 'Delivery', DEL) + '</div>' +
+    '<h4>Before filling</h4><label class="tick"><input type="checkbox" data-k="notdup">Checked: not registered before</label></div>' +
     '</div><div class="foot"><div class="msg" role="status"></div><button type="button" class="go">Check and fill</button></div></div>';
 
   var host, root, busy = false, okWarn = '';
@@ -510,11 +553,18 @@
   function put(k, val) { var f = field(k); if (!f) return; if (f.type === 'checkbox') f.checked = !!val; else f.value = val == null ? '' : val; }
   function values() { var o = {}; qa('[data-k]').forEach(function (f) { o[f.dataset.k] = f.type === 'checkbox' ? f.checked : f.value.trim(); }); return o; }
   function tab(i) { qa('.tabs button').forEach(function (b, j) { b.classList.toggle('on', i === j); }); qa('.pg').forEach(function (p, j) { p.classList.toggle('on', i === j); }); q('.body').scrollTop = 0; }
-  function shows() { ['same', 'ressame'].forEach(function (k) { q('[data-show="' + k + '"]').hidden = field(k).checked; }); ['c1', 'c2', 'c3'].forEach(function (k) { field(k).disabled = field('notnamed').checked; }); }
+  function shows() {
+    q('[data-show="same"]').hidden = field('same').checked;
+    q('[data-show="res"]').hidden = field('res').value !== 'r';
+    ['c1', 'c2', 'c3', 'c1g', 'c2g', 'c3g'].forEach(function (k) { field(k).disabled = field('notnamed').checked; });
+    q('.body').classList.toggle('gu', q('[data-x="gu"]').checked);
+    var d = parseDate(field('dob').value), n = new Date(), t = d && lastDate(d), left = d && Math.round((t - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
+    q('.last').textContent = d && left <= 21 ? 'Last date: ' + dmy(t) + (left < 0 ? ' (passed)' : left === 0 ? ' (today)' : ' (' + left + (left === 1 ? ' day' : ' days') + ' left)') : '';
+  }
 
   function defaults() { ['a', 'p', 'r'].forEach(function (k) { put(k + 'state', 'Gujarat'); put(k + 'dist', 'Vadodara'); put(k + 'sub', 'Vadodara'); put(k + 'town', 'Vadodara'); }); }
   function clearAll() {
-    qa('[data-k]').forEach(function (f) { if (f.type === 'checkbox') f.checked = f.dataset.k !== 'notnamed'; else if (f.tagName === 'SELECT') f.selectedIndex = 0; else f.value = ''; });
+    qa('[data-k]').forEach(function (f) { if (f.type === 'checkbox') f.checked = false; else if (f.tagName === 'SELECT') f.selectedIndex = 0; else f.value = ''; });
     qa('.was[data-was]').forEach(function (w) { w.textContent = ''; });
     q('[data-x="paste"]').value = ''; q('.x-read').textContent = ''; q('.msg').innerHTML = ''; okWarn = '';
     marks([]); defaults(); shows(); tab(0);
@@ -539,13 +589,13 @@
       if (!x[1]) return;
       ['house', 'loc', 'ward', 'town', 'sub', 'dist', 'state', 'pin'].forEach(function (f) { put(x[0] + f, x[1][f]); });
     });
-    put('same', o.same !== false); put('ressame', o.resSame !== false);
+    put('same', o.same !== false); put('res', o.resSame !== false ? 'a' : 'r');
     if (/village/i.test(o.resType || '')) { put('rtype', 'Village'); if (o.resSame !== false) put('atype', 'Village'); }
     q('[data-x="paste"]').value = '';
     shows();
     tab(0);
     q('details').open = false;
-    q('.msg').innerHTML = '<p class="k">Message read. Compare tabs 1, 2 and 3 with the Aadhaar cards, then fill tab 4.</p>';
+    q('.msg').innerHTML = '<p class="k">Message read. Compare pages 1, 2 and 3 with the Aadhaar cards, then fill page 4.</p>';
   }
 
   function marks(list) {
@@ -572,8 +622,9 @@
       var r = await fillPortal(v, function (s) { m.innerHTML = '<p class="k">Filling: ' + esc(s) + '. Do not click on the portal.</p>'; });
       m.innerHTML = '<p class="k">Filled ' + r.done + ' items. Nothing has been saved yet.</p>' +
         (r.hand.length ? '<p class="r"><b>Do these by hand:</b></p>' + list(r.hand, 'r') : '') +
-        (r.gujarati ? '<p class="o">Some Gujarati boxes are empty. Type them in the portal.</p>' : '<p class="o">Read the Gujarati names. The portal wrote them, not the parents.</p>') +
-        '<p>Then compare with the check sheet, press Next, add the papers, and Confirm yourself.</p>' +
+        (r.gujarati ? '<p class="o">Some Gujarati boxes are empty. Type them in the portal.</p>' : '') +
+        (r.read.length ? '<p class="o"><b>Compare this Gujarati with the paper.</b> Correct any wrong spelling in the portal.</p><table>' + r.read.map(function (x) { return '<tr><td>' + x[0] + '</td><td lang="gu">' + esc(x[1]) + '</td></tr>'; }).join('') + '</table>' : '') +
+        '<p>Then compare the portal with the 4 pages, add the birth letter, and press Next and Confirm yourself.</p>' +
         '<p><button type="button" class="sec" data-a="twin">Next twin</button> <button type="button" class="sec" data-a="clear">New birth</button></p>';
     } catch (e) {
       m.innerHTML = '<p class="r">The helper stopped at one box. Check the portal and finish by hand. (' + esc(e.message) + ')</p>';
@@ -582,10 +633,10 @@
   }
 
   function twin() {
-    ['sex', 'wt', 'time', 'c1', 'c2', 'c3', 'del'].forEach(function (k) { put(k, ''); });
+    ['sex', 'wt', 'time', 'c1', 'c2', 'c3', 'c1g', 'c2g', 'c3g', 'del', 'notdup'].forEach(function (k) { put(k, ''); });
     if (/^\d+$/.test(field('kids').value)) put('kids', +field('kids').value + 1);
     tab(3); shows();
-    q('.msg').innerHTML = '<p class="k">Parents\' details are kept. Open a new Report Birth form, then fill this baby\'s sex, time, weight and delivery.</p>';
+    q('.msg').innerHTML = '<p class="k">Parents\' details are kept. Open a new Report Birth form, then fill this baby\'s time, weight, sex and delivery.</p>';
   }
 
   function mount() {
@@ -612,6 +663,7 @@
       if (!k || f.type === 'checkbox') return;
       if (/^(maa|faa)$/.test(k)) f.value = f.value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
       if (k === 'dob' && parseDate(f.value)) f.value = dmy(parseDate(f.value));
+      if (k === 'wt' && weightKg(f.value)) f.value = weightKg(f.value).toFixed(3);
       if (k === 'time' && parseTime(f.value) && !timeNeedsAmPm(f.value)) f.value = parseTime(f.value);
       f.classList.remove('err', 'warn');
       if (!f.value.trim()) return;

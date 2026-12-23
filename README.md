@@ -1,7 +1,7 @@
 # CRS Birth Helper
 
 A typing helper for the "Report Birth" page of India's Civil Registration System (hospital login).
-Type once from the parents' printed form and the hospital's check sheet. The helper checks the details and fills the portal's boxes.
+Type once from the hospital's 4-page paper form, page by page: Names, Address, Family, Hospital. The helper checks the details, fills the portal's boxes, and shows the Gujarati names to compare with the paper.
 
 **Install:** add Tampermonkey to Chrome, then open
 [madhuvan-crs-birth-helper.user.js](https://raw.githubusercontent.com/coolboss/crs-birth-helper/main/madhuvan-crs-birth-helper.user.js) and press Install.

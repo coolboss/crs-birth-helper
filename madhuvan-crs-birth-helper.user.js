@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Madhuvan CRS Birth Helper
 // @namespace    madhuvan.crs.birth
-// @version      1.1.1
+// @version      1.1.2
 // @description  Type once from the printed form and check sheet; it fills the CRS "Report Birth" form. It never saves, submits or logs in.
 // @match        https://dc.crsorgi.gov.in/crs/*
 // @homepageURL  https://github.com/coolboss/crs-birth-helper
@@ -107,7 +107,7 @@
     if (hit) return hit;
     if (/house ?wife|home ?maker|^nil$|^none$|not working|house ?work/.test(t)) return 'Non worker';
     if (/gov/.test(t)) return 'Government Employee';
-    if (/private|service|job/.test(t)) return 'PrivateEmployee (Other than Domestic Helper)';
+    if (/private|pvt/.test(t)) return 'PrivateEmployee (Other than Domestic Helper)';
     if (/business|self|shop|trade/.test(t)) return 'Single/Family Worker/Self Employed';
     if (/farmer|farming/.test(t)) return 'Cultivator';
     return '';
@@ -292,8 +292,10 @@
     var b = document.querySelectorAll('.cdk-overlay-backdrop');
     if (b.length) b[b.length - 1].click();
   }
+  var ALIAS = { waghodia: 'vaghodia', waghodiya: 'vaghodia', vaghodiya: 'vaghodia', dabhoiya: 'dabhoi', mehsana: 'mahesana', kutch: 'kachchh', banaskantha: 'banaskantha', chhotaudepur: 'chhotaudepur', chotaudepur: 'chhotaudepur', panchmahal: 'panchmahals' };
   function findOption(opts, want) {
-    var w = norm(want), names = opts.map(function (o) { return norm(o.textContent); });
+    var w = norm(want); w = ALIAS[w] || w;
+    var names = opts.map(function (o) { return norm(o.textContent); });
     function only(fn) { var h = opts.filter(function (o, i) { return names[i] && fn(names[i]); }); return h.length === 1 ? h[0] : null; }
     var i = names.indexOf(w);
     if (i >= 0) return opts[i];

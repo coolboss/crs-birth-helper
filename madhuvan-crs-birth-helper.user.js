@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Madhuvan CRS Birth Helper
 // @namespace    madhuvan.crs.birth
-// @version      1.3.0
+// @version      1.3.1
 // @description  Type once from the 4-page birth registration form, page by page; it fills the CRS "Report Birth" form. It never saves, submits or logs in.
 // @match        https://dc.crsorgi.gov.in/crs/*
 // @homepageURL  https://github.com/coolboss/crs-birth-helper
@@ -235,6 +235,10 @@
     return v;
   }
 
+  /* B-28 typed or heard in English letters -> બી-28, so the Gujarati box takes it */
+  var LETTERS = { A: 'એ', B: 'બી', C: 'સી', D: 'ડી', E: 'ઈ', F: 'એફ', G: 'જી', H: 'એચ', I: 'આઈ', J: 'જે', K: 'કે', L: 'એલ', M: 'એમ', N: 'એન', O: 'ઓ', P: 'પી', Q: 'ક્યુ', R: 'આર', S: 'એસ', T: 'ટી', U: 'યુ', V: 'વી', W: 'ડબલ્યુ', X: 'એક્સ', Y: 'વાય', Z: 'ઝેડ' };
+  function guFix(t) { return String(t || '').trim().replace(/(^|[\s,\-\/(])([A-Za-z])(?=\d|[\s,\-\/)]|$)/g, function (m, a, b) { return a + LETTERS[b.toUpperCase()]; }).replace(/([\u0A80-\u0AFF])\s?(\d)/g, function (m, a, b, i, all) { return /(^|[\s,\/(])(એ|બી|સી|ડી|ઈ|એફ|જી|એચ|આઈ|જે|કે|એલ|એમ|એન|ઓ|પી|ક્યુ|આર|એસ|ટી|યુ|વી|ડબલ્યુ|એક્સ|વાય|ઝેડ)$/.test(all.slice(0, i + 1)) ? a + '-' + b : m; }); }
+
   /* returns list of {f: field key, t: text, hard: must be fixed} */
   function check(v, today) {
     var out = [];
@@ -267,12 +271,9 @@
     else if (!(v.m3 || '').trim()) add('m3', 'Mother\'s surname is missing. The portal needs it', true);
     names('m', 'Mother'); names('f', 'Father');
     [['m1g', 'Mother'], ['m2g', 'Mother'], ['m3g', 'Mother'], ['f1g', 'Father'], ['f2g', 'Father'], ['f3g', 'Father'], ['c1g', 'Baby'], ['c2g', 'Baby'], ['c3g', 'Baby'], ['abldgg', 'Address'], ['alocg', 'Address'], ['pbldgg', 'Permanent address'], ['plocg', 'Permanent address']].forEach(function (x) {
-      if (v[x[0]] && !guOk(v[x[0]])) add(x[0], x[1] + ': only Gujarati letters in this box', true);
+      if (v[x[0]] && !guOk(guFix(v[x[0]]))) add(x[0], x[1] + ': this Gujarati box has English words. It will be left to the portal\'s own Gujarati');
     });
-    var gaps = [['m1', 'Mother'], ['m2', 'Mother'], ['m3', 'Mother'], ['f1', 'Father'], ['f2', 'Father'], ['f3', 'Father'], ['abldg', 'Address'], ['aloc', 'Address']]
-      .concat(v.notnamed ? [] : [['c1', 'Baby'], ['c2', 'Baby'], ['c3', 'Baby']], v.same ? [] : [['pbldg', 'Permanent address'], ['ploc', 'Permanent address']])
-      .filter(function (x) { return v[x[0]] && !v[x[0] + 'g']; });
-    if (gaps.length) add(gaps[0][0] + 'g', 'Gujarati is blank: ' + gaps.map(function (x) { return x[1]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + '. Copy it from the paper');
+    /* Gujarati is optional here: a blank box keeps the portal's own Gujarati */
     if (!(v.f1 || '').trim()) add('f1', 'Father\'s name is blank. Leave it blank only if the mother has not given it');
     else if (!(v.f3 || '').trim()) add('f3', 'Father\'s surname is blank. Please check');
     [['maa', 'Mother\'s Aadhaar'], ['faa', 'Father\'s Aadhaar']].forEach(function (x) {
@@ -318,7 +319,7 @@
     return out;
   }
 
-  var PURE = { parseDate: parseDate, dmy: dmy, parseTime: parseTime, timeNeedsAmPm: timeNeedsAmPm, aadhaarOk: aadhaarOk, lastDate: lastDate, spokenValues: spokenValues, building: building, guOk: guOk, weightKg: weightKg, mapEdu: mapEdu, mapOcc: mapOcc, mapRel: mapRel, splitName: splitName, splitAddress: splitAddress, parseMessage: parseMessage, check: check, norm: norm };
+  var PURE = { parseDate: parseDate, dmy: dmy, parseTime: parseTime, timeNeedsAmPm: timeNeedsAmPm, aadhaarOk: aadhaarOk, lastDate: lastDate, spokenValues: spokenValues, building: building, guOk: guOk, guFix: guFix, weightKg: weightKg, mapEdu: mapEdu, mapOcc: mapOcc, mapRel: mapRel, splitName: splitName, splitAddress: splitAddress, parseMessage: parseMessage, check: check, norm: norm };
   if (window.__mdvCrsTest) { window.__mdvCrsTest(PURE); }
 
   /* ---------- portal side ---------- */
@@ -504,7 +505,7 @@
     say('Gujarati names');
     await wait(2500);
     /* what the parents wrote replaces what the portal guessed */
-    async function guj(n, val, name) { if (val) mark(await setText(n, val), name + ' in Gujarati'); }
+    async function guj(n, val, name) { val = guFix(val); if (val && guOk(val)) mark(await setText(n, val), name + ' in Gujarati'); }
     var gn = [['MIS', 'm', 'Mother'], ['FIS', 'f', 'Father']];
     if (!v.notnamed) gn.push(['BDS', 'c', 'Baby']);
     for (i = 0; i < gn.length; i++) {
@@ -672,7 +673,7 @@
       var r = await fillPortal(v, function (s) { m.innerHTML = '<p class="k">Filling: ' + esc(s) + '. Do not click on the portal.</p>'; });
       m.innerHTML = '<p class="k">Filled ' + r.done + ' items. Nothing has been saved yet.</p>' +
         (r.hand.length ? '<p class="r"><b>Do these by hand:</b></p>' + list(r.hand, 'r') : '') +
-        (r.gujarati ? '<p class="o">Some Gujarati boxes are empty. Type them in the portal.</p>' : '') +
+        (r.gujarati ? '<p class="o">Some Gujarati boxes are empty in the portal. Type them there only if it asks.</p>' : '') +
         (r.read.length ? '<p class="o"><b>Compare this Gujarati with the paper.</b> Correct any wrong spelling in the portal.</p><table>' + r.read.map(function (x) { return '<tr><td>' + x[0] + '</td><td lang="gu">' + esc(x[1]) + '</td></tr>'; }).join('') + '</table>' : '') +
         '<p>Then compare the portal with the 4 pages, attach the original discharge card, and press Next and Confirm yourself.</p>' +
         '<p><button type="button" class="sec" data-a="twin">Next twin</button> <button type="button" class="sec" data-a="clear">New birth</button></p>';

@@ -6,9 +6,6 @@ Type once from the hospital's 4-page paper form, page by page: Names, Address, F
 **Install:** add Tampermonkey to Chrome, then open
 [madhuvan-crs-birth-helper.user.js](https://raw.githubusercontent.com/coolboss/crs-birth-helper/main/madhuvan-crs-birth-helper.user.js) and press Install.
 
-**Any other hospital in Gujarat:** use
-[gujarat-crs-birth-helper.user.js](https://raw.githubusercontent.com/coolboss/crs-birth-helper/main/gujarat-crs-birth-helper.user.js) instead. It has no hospital, city or ward filled in. Install only one of the two. It has been tested on a copy of the page, not yet on the live portal outside Vadodara, so check every box.
-
 **What it does not do**
 
 - It does not log in, save, submit or confirm. A person compares the page and does that.
